@@ -179,7 +179,7 @@
     <None Include="part1PO.asm" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="startAssembler.c" />
+    <ClCompile Include="..\..\..\..\..\Downloads\startAssembler.c" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
