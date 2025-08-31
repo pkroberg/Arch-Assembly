@@ -1,12 +1,21 @@
-# Ignore everything
-*
+# Visual Studio temporary files
+*.obj
+*.exe
+*.pdb
+*.idb
+*.user
+*.suo
+*.aps
+*.ncb
+*.log
+*.vs/
 
-# But allow directories (so Git can see files inside)
-!*/
+# Build folders
+Debug/
+Release/
+x64/
+x86/
 
-# Allow .gitignore itself
-!.gitignore
-
-# Allow .c and .asm files anywhere
-!*.c
-!*.asm
+# OS generated files
+.DS_Store
+Thumbs.db
