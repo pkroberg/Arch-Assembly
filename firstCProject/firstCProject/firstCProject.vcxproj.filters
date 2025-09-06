@@ -20,7 +20,7 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\..\..\Downloads\startAssembler.c">
+    <ClCompile Include="startAssembler.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
