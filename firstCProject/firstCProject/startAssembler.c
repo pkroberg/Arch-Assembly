@@ -148,41 +148,14 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 	int index = 0;           //the character location in the string line
 	int index2 = 0;          //character location in new string ie the parts
 
-	//copy first word into part1
+	//moves the first set of characters from line into instruction
 	while ( line[ index ] != ' ' && line[ index ] != '\0' && line[ index ] != '\n' )
 	{
-		part1[ index2++ ] = line[ index++ ];
+		part1[ index2 ] = line[ index ];
+		index++;
+		index2++;
 	}
 	part1[ index2 ] = '\0';				// add the string stopper
-
-	//skip over spaces
-	while ( line[ index ] == ' ' )
-	{
-		index++;
-	}
-
-	//copy second word into part2
-	index2 = 0;
-	while ( line[ index ] != ' ' && line[ index ] != '\0' && line[ index ] != '\n' )
-	{
-		part2[ index2++ ] = line[ index++ ];
-	}
-	part2[ index2 ] = '\0';
-
-	while (line[ index ] == ' ' )
-	{
-		index++;
-	}
-
-	//copy third word into part3
-	index2 = 0;
-	while ( line[ index ] != ' ' && line[ index ] != '\0' && line[ index ] != '\n' )
-	{
-		part3[ index2++ ] = line[ index++ ];
-	}
-	part3[ index2 ] = '\0';
-
-
 
 	if ( line[ index ] == '\0' )  //no space, command has no other parts
 	{
@@ -195,18 +168,22 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 
 		//checks to make sure it is logical to proceed.  
 		//once code is working this code should never be reached.
-		//if ( index < 1 || index > 3 )
-		//{
-		//	printf( "\a\a\tnumber not in the range\n" );
-		//	system( "pause" );  //stops the code from running until enter is pushed
-		//	exit( 1 );	// This is temporary. You must find a way to deal with index out of bounds.
-		//}
+		if ( index < 1 || index > 3 )
+		{
+			printf( "\a\a\tnumber not in the range\n" );
+			system( "pause" );  //stops the code from running until enter is pushed
+			exit( 1 );	// This is temporary. You must find a way to deal with index out of bounds.
+		}
 
 		//What needs to be done.
 		//copy the characters from line into the two parts, part2 and part3
 		//part2 = "to be done"; //note write one function that works for both
 		//part3 = "to be done";
 		//put the code here
+
+		//these are hard coded temporary values this needs to be deleted when the split is working
+		strcpy( part2, "cx" );  //temporary values so there is something to see
+		strcpy( part3, "654" );
 	}
 	//for debugging, comment out when you don't need it
 	printf( "\nCommand = %s %s %s", part1, part2, part3 );
