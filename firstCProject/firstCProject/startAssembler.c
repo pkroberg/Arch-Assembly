@@ -128,7 +128,11 @@ void convertToMachineCode( FILE *fin )
 	}
 	else if ( part1[0] == 'm' )  //move into a register
 	{
-		//put the command into the first 3 bits of machineCode
+		machineCode = 192;  //the command for movreg
+		machineCode = machineCode | whichOperand(part2) << 3;  //bitshift 3 to the left
+		machineCode = machineCode | whichOperand(part2);
+		memory[address] = machineCode;
+		address++;
 		//put the first operand (register) into the next 2 bits (use bitshift)
 		//put the second operand into the last 3 bits 
 	}
