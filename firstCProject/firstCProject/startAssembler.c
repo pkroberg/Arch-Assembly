@@ -51,7 +51,7 @@ Memory address;     //global variable the current address in the virtual machine
 
 //function prototypes
 void runMachineCode( );	// Executes the machine code	****NEEDS WORK***
-void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] );	// splits line of asm into it's three parts	****NEEDS WORK***
+void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] );	// splits line of asm into it's three parts
 void convertToMachineCode( FILE *fin );	// Converts a single line of ASM to machine code	***NEEDS WORK***
 void assembler( );			// Converts the entire ASM file and stores it in memory
 void printMemoryDump( );	// Prints memeory with commands represented as integes
@@ -140,8 +140,6 @@ void convertToMachineCode( FILE *fin )
 
 /********************   splitCommand   ***********************
 splits a line of asm into it's parts
-
-Needs work, comment must be corrected
 -----------------------------------------------------------*/
 void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 {
@@ -164,14 +162,13 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 	}
 	else
 	{
-		printf( "\nIndex is: %d", index );  //debugging remove when 
+		printf( "\nIndex is: %d", index );  //debugging remove when working
 
 		//checks to make sure it is logical to proceed.  
 		//once code is working this code should never be reached.
 		if ( index < 1 || index > 3 )
 		{
 			printf( "\a\a\tnumber not in the range\n" );
-			system( "pause" );  //stops the code from running until enter is pushed
 			exit( 1 );	// This is temporary. You must find a way to deal with index out of bounds.
 		}
 
@@ -181,9 +178,39 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 		//part3 = "to be done";
 		//put the code here
 
+		// skip the space
+		index++;
+
+		// moves the secont set of characters from line into part2
+		index2 = 0;
+		while ( line[ index ] != ' ' && line[ index ] != '\0' && line[ index ] != '\n' )
+		{
+			part2[ index2++ ] = line[ index++ ];
+		}
+		part2[ index2 ] = '\0';
+
+		if ( line[ index ] == '\0' )
+		{
+			// nothing left after part2
+			strcpy( part3, "" );
+		}
+		else
+		{
+			// skip the space
+			index++;
+
+			// moves the third set of characters from line into part3
+			index2 = 0;
+			while ( line[ index ] != '\0' && line[ index ] != '\n' )
+			{
+				part3[ index2++ ] = line[ index++ ];
+			}
+			part3[ index2 ] = '\0';
+		}
+
 		//these are hard coded temporary values this needs to be deleted when the split is working
-		strcpy( part2, "cx" );  //temporary values so there is something to see
-		strcpy( part3, "654" );
+		//strcpy( part2, "cx" );  //temporary values so there is something to see
+		//strcpy( part3, "654" );
 	}
 	//for debugging, comment out when you don't need it
 	printf( "\nCommand = %s %s %s", part1, part2, part3 );
