@@ -61,9 +61,40 @@ int convertToNumber( char line[ ], int start );	// converts a sub-string to an i
 int whichOperand( char operand[]);			// Returns the number of the letter registar
 void changeToLowerCase( char line[ ] );	// Changes each character to lower case
 void printMemoryDumpHex( );				// Prints memory in hexedecimal
-void putValue( int operand, int value );
-Memory getValue( Memory operand );
-
+void putValue(int operand, int value)
+{
+	if (operand == AXREG)
+		regis.AX = value;
+	else if (operand == BXREG)
+		regis.BX = value;
+	else if (operand == CXREG)
+		regis.CX = value;
+	else if (operand == DXREG)
+		regis.DX = value;
+}
+Memory getValue(Memory operand)
+{
+	int value;
+	switch (operand)
+	{
+	case AXREG:
+		return regis.AX;
+		break;
+	case BXREG:
+		return regis.BX;
+		break;
+	case CXREG:
+		return regis.CX;
+		break;
+	case DXREG:
+		return regis.DX;
+		break;
+	case CONSTANT:
+		value = memory[address];
+		address++;
+		return value;
+	}
+}
 int main( )
 {
 	//printMemoryDump( );  //displays the starting memory, remove once code works
@@ -105,40 +136,51 @@ void assembler( )
 
 /********************   convertToMachineCode   ***********************
 Converts a single line of ASM to machine code
+parameters:
+FILE* fin -
 
 Needs work, comment must be corrected
 ---------------------------------------------------------------------*/
-void convertToMachineCode( FILE *fin )
+void convertToMachineCode(FILE* fin)
 {
 	char line[LINE_SIZE];		// full command
 	char part1[LINE_SIZE];	// the asm commmand
-	char part2[ LINE_SIZE ] = "";// the two operands, could be empty
-	char part3[ LINE_SIZE ] = "";	
-	int machineCode = 0;			// One line of converted asm code from the file
+	char part2[LINE_SIZE] = "";// the two operands, could be empty
+	char part3[LINE_SIZE] = "";
+	part3[0] = '\0';
+	Memory machineCode = 0;			// One line of converted asm code from the file
+	Memory operand3 = 0;
 
-	fgets( line, LINE_SIZE, fin );		// Takes one line from the asm file
-	changeToLowerCase( line );
-	
-	splitCommand( line, part1, part2, part3 );
+	fgets(line, LINE_SIZE, fin);		// Takes one line from the asm file
+	changeToLowerCase(line);
 
-	if ( part1[0] == 'h' )  //halt
+	splitCommand(line, part1, part2, part3);
+
+	printf("Part1[0]: %c\n", part1[0]);
+	if (part1[0] == 'h')  //halt
 	{
+
 		memory[address] = HALT;
 		address++;
 	}
-	else if ( part1[0] == 'm' )  //move into a register
+	else if (part1[0] == 'm')  //move into a register
 	{
-		machineCode = 192;  //the command for movreg
-		machineCode = machineCode | whichOperand(part2) << 3;  //bitshift 3 to the left
-		machineCode = machineCode | whichOperand(part2);
+		machineCode = MOVREG; //put the command MOVREG into the first
+		machineCode = machineCode | whichOperand(part2) << 3; // bitshifts 3 to the left
+		operand3 = whichOperand(part3);
+		machineCode = machineCode | operand3; //put the second operand 
+		//assign the machine code to memory
 		memory[address] = machineCode;
 		address++;
-		//put the first operand (register) into the next 2 bits (use bitshift)
-		//put the second operand into the last 3 bits 
 	}
-	     //output memory, for debugging, comment out when you don't need it. could use printMemoryDumpHex
-	printf( "\n" );
-	printMemoryDump( );
+	if (operand3 == CONSTANT)
+	{
+		memory[address] = convertToNumber(part3, 0);
+		address++;
+	}
+	//output memory, for debugging, comment out when you don't need it. could use printMemoryDumpHex
+	printf("\n");
+	printMemoryDump();
 }
 
 
@@ -225,31 +267,32 @@ Executes the machine code that is in memory, the virtual machine
 
 Needs to be written
 -----------------------------------------------------------*/
-void runMachineCode( )
+void runMachineCode()
 {
 	Memory mask1 = 224;   //111 00 000
 	Memory mask2 = 24;    //000 11 000
 	Memory mask3 = 7;	  //000 00 111
 	Memory part1, part2, part3; //command, operand1, 
 	int value1, value2;   //the actual values in the registers or constants
-	
+
 	address = 0;
-	Memory fullCommand = memory[ address ];
+	Memory fullCommand = memory[address];
 	address++;
-	while ( fullCommand != HALT )
+	while (fullCommand != HALT)
 	{
 		part1 = fullCommand & mask1;
-		part2 = fullCommand & mask2;
+		part2 = (fullCommand & mask2) >> 3;
 		part3 = fullCommand & mask3;
-		if ( part1 == MOVREG )
+		if (part1 == MOVREG)
 		{
-			//get the value from part3
+			//value1 = getValue( part3 ); //get the value from part3 // looks at operand, returns value
+			//putValue( part2, value1 ); // first part is register, second is a value: puts value where part2 says to go
 			//put the value into the register specified by part2
 		}
-		fullCommand = memory[ address ];  //the next command
+		fullCommand = memory[address];  //the next command
 		address++;
 		//debugging, comment out when you don't need it
-		printMemoryDump( );
+		printMemoryDump();
 	}
 }
 
