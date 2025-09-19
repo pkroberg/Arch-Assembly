@@ -11,7 +11,7 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part1PO.asm";
+char ASM_FILE_NAME[ ] = "part2PO.asm";
 
 #define MAX 150			// strlen of simulators memory can be changed
 #define COL 7			// number of columns for output
@@ -27,6 +27,8 @@ char ASM_FILE_NAME[ ] = "part1PO.asm";
 //commands
 #define HALT 5
 #define MOVREG 192
+#define ADD 160
+#define PUT 7
 
 //boolean
 #define TRUE 1
@@ -61,40 +63,9 @@ int convertToNumber( char line[ ], int start );	// converts a sub-string to an i
 int whichOperand( char operand[]);			// Returns the number of the letter registar
 void changeToLowerCase( char line[ ] );	// Changes each character to lower case
 void printMemoryDumpHex( );				// Prints memory in hexedecimal
-void putValue(int operand, int value)
-{
-	if (operand == AXREG)
-		regis.AX = value;
-	else if (operand == BXREG)
-		regis.BX = value;
-	else if (operand == CXREG)
-		regis.CX = value;
-	else if (operand == DXREG)
-		regis.DX = value;
-}
-Memory getValue(Memory operand)
-{
-	int value;
-	switch (operand)
-	{
-	case AXREG:
-		return regis.AX;
-		break;
-	case BXREG:
-		return regis.BX;
-		break;
-	case CXREG:
-		return regis.CX;
-		break;
-	case DXREG:
-		return regis.DX;
-		break;
-	case CONSTANT:
-		value = memory[address];
-		address++;
-		return value;
-	}
-}
+void putValue(int operand, int value); //puts a value into the correct place based on the operand type
+Memory getValue(Memory operand); //gets a value from the correct place based on the operand type
+
 int main( )
 {
 	//printMemoryDump( );  //displays the starting memory, remove once code works
@@ -128,7 +99,7 @@ void assembler( )
 		system( "pause" );
 		exit( 1 );
 	}
-	for ( int i = 0; i < MAX && !feof( fin ); i++ )
+	for (int i = 0; i < MAX && !feof(fin); i++)
 	{
 		convertToMachineCode( fin );
 	}
@@ -144,7 +115,7 @@ Needs work, comment must be corrected
 void convertToMachineCode(FILE* fin)
 {
 	char line[LINE_SIZE];		// full command
-	char part1[LINE_SIZE];	// the asm commmand
+	char part1[LINE_SIZE];	// the asm command
 	char part2[LINE_SIZE] = "";// the two operands, could be empty
 	char part3[LINE_SIZE] = "";
 	part3[0] = '\0';
@@ -155,8 +126,7 @@ void convertToMachineCode(FILE* fin)
 	changeToLowerCase(line);
 
 	splitCommand(line, part1, part2, part3);
-
-	printf("Part1[0]: %c\n", part1[0]);
+	//printf("\n\n\nPART 1%S\n", part1);
 	if (part1[0] == 'h')  //halt
 	{
 
@@ -171,6 +141,21 @@ void convertToMachineCode(FILE* fin)
 		machineCode = machineCode | operand3; //put the second operand 
 		//assign the machine code to memory
 		memory[address] = machineCode;
+		address++;
+	}
+	else if (part1[0] == 'a')  //add into a register
+	{
+		machineCode = ADD; //put the command ADD into the first
+		machineCode = machineCode | whichOperand(part2) << 3; // bitshifts 3 to the left
+		operand3 = whichOperand(part3);
+		machineCode = machineCode | operand3; //put the second operand 
+		//assign the machine code to memory
+		memory[address] = machineCode;
+		address++;
+	}
+	else if (part3[0] == 'p')  //put the command PUT into memory
+	{
+		memory[address] = PUT; //put the command PUT into the first
 		address++;
 	}
 	if (operand3 == CONSTANT)
@@ -210,14 +195,6 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 	{
 		printf( "\nIndex is: %d", index );  //debugging remove when working
 
-		//checks to make sure it is logical to proceed.  
-		//once code is working this code should never be reached.
-		if ( index < 1 || index > 3 )
-		{
-			printf( "\a\a\tnumber not in the range\n" );
-			exit( 1 );	// This is temporary. You must find a way to deal with index out of bounds.
-		}
-
 		//What needs to be done.
 		//copy the characters from line into the two parts, part2 and part3
 		//part2 = "to be done"; //note write one function that works for both
@@ -227,7 +204,7 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 		// skip the space
 		index++;
 
-		// moves the secont set of characters from line into part2
+		// moves the second set of characters from line into part2
 		index2 = 0;
 		while ( line[ index ] != ' ' && line[ index ] != '\0' && line[ index ] != '\n' )
 		{
@@ -285,10 +262,21 @@ void runMachineCode()
 		part3 = fullCommand & mask3;
 		if (part1 == MOVREG)
 		{
-			//value1 = getValue( part3 ); //get the value from part3 // looks at operand, returns value
-			//putValue( part2, value1 ); // first part is register, second is a value: puts value where part2 says to go
+			value1 = getValue( part3 ); //get the value from part3 // looks at operand, returns value
+			putValue( part2, value1 ); // first part is register, second is a value: puts value where part2 says to go
 			//put the value into the register specified by part2
 		}
+		if (part1 == ADD)
+		{
+			value1 = getValue(part2); //retrieve value from given register
+			value2 = value1 + getValue(part3); //add both values together
+			putValue(part2, value2); //insert new value into given register
+		}
+		if (part3 == PUT)
+		{
+			printf("\+\+ AX is %d\n", regis.AX); //prints the contents of register AX
+		}
+
 		fullCommand = memory[address];  //the next command
 		address++;
 		//debugging, comment out when you don't need it
@@ -451,3 +439,58 @@ void changeToLowerCase( char line[ ] )
 		index++;
 	}
 }
+
+
+/*********************   putValue   ********************
+Puts value where it belongs based on the operand type
+*parameters:
+* operand - the type of operand, register or constant
+* value - the value to be placed
+* return value: none
+----------------------------------------------------------------*/
+void putValue(int operand, int value)
+{
+	if (operand == AXREG)
+		regis.AX = value;
+	else if (operand == BXREG)
+		regis.BX = value;
+	else if (operand == CXREG)
+		regis.CX = value;
+	else if (operand == DXREG)
+		regis.DX = value;
+}
+
+/*********************   getValue   ********************
+Gets value of the operand type
+*parameters:
+* operand - the type of operand, register or constant
+* return value: the value of the operand
+* 
+----------------------------------------------------------------*/
+Memory getValue(Memory operand)
+{
+	int value;
+	switch (operand)
+	{
+	case AXREG:
+		return regis.AX;
+		break;
+	case BXREG:
+		return regis.BX;
+		break;
+	case CXREG:
+		return regis.CX;
+		break;
+	case DXREG:
+		return regis.DX;
+		break;
+	case CONSTANT:
+		value = memory[address];
+		address++;
+		return value;
+	}
+}
+
+/*********************   Problems   ********************
+
+----------------------------------------------------------------*/
