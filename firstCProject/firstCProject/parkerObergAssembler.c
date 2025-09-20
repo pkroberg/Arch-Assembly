@@ -1,7 +1,7 @@
 // name: Parker Oberg
 // Assembler
-// date: 6/31/2025
-// i/o files: part1PO.asm
+// date: 9/19/2025
+// i/o files: part3PO.asm
 // description: Program that simulates an assembler in C
 
 #define _CRT_SECURE_NO_WARNINGS  // lets us use deprecated code
@@ -11,7 +11,7 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part2PO.asm";
+char ASM_FILE_NAME[ ] = "part3PO.asm";
 
 #define MAX 150			// strlen of simulators memory can be changed
 #define COL 7			// number of columns for output
@@ -52,9 +52,9 @@ Memory memory[MAX] = { 0 };   //global variable the memory of the virtual machin
 Memory address;     //global variable the current address in the virtual machine
 
 //function prototypes
-void runMachineCode( );	// Executes the machine code	****NEEDS WORK***
+void runMachineCode( );	// Executes the machine code
 void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] );	// splits line of asm into it's three parts
-void convertToMachineCode( FILE *fin );	// Converts a single line of ASM to machine code	***NEEDS WORK***
+void convertToMachineCode( FILE *fin );	// Converts a single line of ASM to machine code
 void assembler( );			// Converts the entire ASM file and stores it in memory
 void printMemoryDump( );	// Prints memeory with commands represented as integes
 
@@ -73,7 +73,7 @@ int main( )
 	runMachineCode( );
 	     /*remove one memory dump, once you decide if you want to see 
 		    the results in hex or decimal */
-	printMemoryDumpHex( );  //displays memory with final values in hex 
+	//printMemoryDumpHex( );  //displays memory with final values in hex 
 	printMemoryDump( );  //displays memory with final values
 	
 	printf( "\n" );
@@ -109,8 +109,8 @@ void assembler( )
 Converts a single line of ASM to machine code
 parameters:
 FILE* fin -
-
-Needs work, comment must be corrected
+ the file pointer to the asm file
+ return value: none
 ---------------------------------------------------------------------*/
 void convertToMachineCode(FILE* fin)
 {
@@ -126,7 +126,6 @@ void convertToMachineCode(FILE* fin)
 	changeToLowerCase(line);
 
 	splitCommand(line, part1, part2, part3);
-	//printf("\n\n\nPART 1%S\n", part1);
 	if (part1[0] == 'h')  //halt
 	{
 
@@ -153,7 +152,7 @@ void convertToMachineCode(FILE* fin)
 		memory[address] = machineCode;
 		address++;
 	}
-	else if (part3[0] == 'p')  //put the command PUT into memory
+	else if (part1[0] == 'p')  //put the command PUT into memory
 	{
 		memory[address] = PUT; //put the command PUT into the first
 		address++;
@@ -195,12 +194,6 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 	{
 		printf( "\nIndex is: %d", index );  //debugging remove when working
 
-		//What needs to be done.
-		//copy the characters from line into the two parts, part2 and part3
-		//part2 = "to be done"; //note write one function that works for both
-		//part3 = "to be done";
-		//put the code here
-
 		// skip the space
 		index++;
 
@@ -230,10 +223,6 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 			}
 			part3[ index2 ] = '\0';
 		}
-
-		//these are hard coded temporary values this needs to be deleted when the split is working
-		//strcpy( part2, "cx" );  //temporary values so there is something to see
-		//strcpy( part3, "654" );
 	}
 	//for debugging, comment out when you don't need it
 	printf( "\nCommand = %s %s %s", part1, part2, part3 );
@@ -241,8 +230,6 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 
 /********************   runMachineCode   ***********************
 Executes the machine code that is in memory, the virtual machine
-
-Needs to be written
 -----------------------------------------------------------*/
 void runMachineCode()
 {
@@ -262,7 +249,7 @@ void runMachineCode()
 		part3 = fullCommand & mask3;
 		if (part1 == MOVREG)
 		{
-			value1 = getValue( part3 ); //get the value from part3 // looks at operand, returns value
+			value1 = getValue( part3 ); //get the value from part3, looks at operand, returns value
 			putValue( part2, value1 ); // first part is register, second is a value: puts value where part2 says to go
 			//put the value into the register specified by part2
 		}
@@ -272,7 +259,7 @@ void runMachineCode()
 			value2 = value1 + getValue(part3); //add both values together
 			putValue(part2, value2); //insert new value into given register
 		}
-		if (part3 == PUT)
+		if (part1 == PUT)
 		{
 			printf("\+\+ AX is %d\n", regis.AX); //prints the contents of register AX
 		}
@@ -492,5 +479,6 @@ Memory getValue(Memory operand)
 }
 
 /*********************   Problems   ********************
-
+-registers are being set only after every command has been run
+-whichOperand function not being called correctly
 ----------------------------------------------------------------*/
