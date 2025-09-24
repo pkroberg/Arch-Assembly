@@ -56,13 +56,13 @@ void runMachineCode( );	// Executes the machine code
 void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] );	// splits line of asm into it's three parts
 void convertToMachineCode( FILE *fin );	// Converts a single line of ASM to machine code
 void assembler( );			// Converts the entire ASM file and stores it in memory
-void printMemoryDump( );	// Prints memeory with commands represented as integes
+void printMemoryDump( );	// Prints memory with commands represented as integers
 
 // Helper functions prototypes
 int convertToNumber( char line[ ], int start );	// converts a sub-string to an int
-int whichOperand( char operand[]);			// Returns the number of the letter registar
+int whichOperand( char operand[]);			// Returns the number of the letter register
 void changeToLowerCase( char line[ ] );	// Changes each character to lower case
-void printMemoryDumpHex( );				// Prints memory in hexedecimal
+void printMemoryDumpHex( );				// Prints memory in hexidecimal
 void putValue(int operand, int value); //puts a value into the correct place based on the operand type
 Memory getValue(Memory operand); //gets a value from the correct place based on the operand type
 
@@ -91,7 +91,7 @@ void assembler( )
 {
 	address = 0;
 	FILE* fin;		// File pointer for reading in the assembly code.
-	//recommend changeing so you can type in file name
+	//recommend changing so you can type in file name
 	fopen_s( &fin, ASM_FILE_NAME, "r" );
 	if ( fin == NULL )
 	{
@@ -230,6 +230,7 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 
 /********************   runMachineCode   ***********************
 Executes the machine code that is in memory, the virtual machine
+add parameters and return value
 -----------------------------------------------------------*/
 void runMachineCode()
 {
@@ -259,9 +260,9 @@ void runMachineCode()
 			value2 = value1 + getValue(part3); //add both values together
 			putValue(part2, value2); //insert new value into given register
 		}
-		if (part1 == PUT)
+		if (part3 == PUT)
 		{
-			printf("\+\+ AX is %d\n", regis.AX); //prints the contents of register AX
+			printf("\t\t AX is %d\n", regis.AX); //prints the contents of register AX
 		}
 
 		fullCommand = memory[address];  //the next command
@@ -452,7 +453,6 @@ Gets value of the operand type
 *parameters:
 * operand - the type of operand, register or constant
 * return value: the value of the operand
-* 
 ----------------------------------------------------------------*/
 Memory getValue(Memory operand)
 {
@@ -479,6 +479,5 @@ Memory getValue(Memory operand)
 }
 
 /*********************   Problems   ********************
--registers are being set only after every command has been run
 -whichOperand function not being called correctly
 ----------------------------------------------------------------*/
