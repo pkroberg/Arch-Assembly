@@ -134,6 +134,22 @@ void convertToMachineCode(FILE* fin)
 		memory[address] = HALT;
 		address++;
 	}
+	else if (part1[0] == 'm' && part2[0] == '[')
+	{
+		machineCode = MOVMEM;		//put the command MOVMEM into the first
+		//swap part2 and part3
+		char temp[LINE_SIZE];
+		strcpy(temp, part2);
+		strcpy(part2, part3);
+		strcpy(part3, temp);
+		//same as MOVREG
+		machineCode = machineCode | whichOperand(part2) << 3;			// bitshifts 3 to the left
+		operand3 = whichOperand(part3);
+		machineCode = machineCode | operand3;		//put the second operand 
+		//assign the machine code to memory
+		memory[address] = machineCode;
+		address++;
+	}
 	else if (part1[0] == 'm')  //move into a register
 	{
 		machineCode = MOVREG; //put the command MOVREG into the first
