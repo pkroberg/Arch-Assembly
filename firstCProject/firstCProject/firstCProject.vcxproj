@@ -176,7 +176,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <None Include="part3PO.asm" />
+    <None Include="part4PO.asm" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="parkerObergAssembler.c" />

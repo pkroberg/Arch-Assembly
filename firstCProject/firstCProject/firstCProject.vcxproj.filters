@@ -15,12 +15,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <None Include="part2PO.asm">
-      <Filter>Resource Files</Filter>
+    <None Include="part4PO.asm">
+      <Filter>Source Files</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="startAssembler.c">
+    <ClCompile Include="parkerObergAssembler.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

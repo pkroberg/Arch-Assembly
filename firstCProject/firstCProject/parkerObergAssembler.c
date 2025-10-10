@@ -1,7 +1,7 @@
 // name: Parker Oberg
 // Assembler
-// date: 9/19/2025
-// i/o files: part3PO.asm
+// date: 10/10/2025
+// i/o files: part4PO.asm
 // description: Program that simulates an assembler in C
 
 #define _CRT_SECURE_NO_WARNINGS  // lets us use deprecated code
@@ -11,7 +11,7 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part3PO.asm";
+char ASM_FILE_NAME[ ] = "part4PO.asm";
 
 #define MAX 150			// strlen of simulators memory can be changed
 #define COL 7			// number of columns for output
@@ -73,8 +73,7 @@ int main( )
 	//printMemoryDump( );  //displays the starting memory, remove once code works
 	assembler( );
 	runMachineCode( );
-	     /*remove one memory dump, once you decide if you want to see 
-		    the results in hex or decimal */
+
 	//printMemoryDumpHex( );  //displays memory with final values in hex 
 	printMemoryDump( );  //displays memory with final values
 	
@@ -93,7 +92,7 @@ void assembler( )
 {
 	address = 0;
 	FILE* fin;		// File pointer for reading in the assembly code.
-	//recommend changing so you can type in file name
+
 	fopen_s( &fin, ASM_FILE_NAME, "r" );
 	if ( fin == NULL )
 	{
@@ -118,7 +117,7 @@ void convertToMachineCode(FILE* fin)
 {
 	char line[LINE_SIZE];		// full command
 	char part1[LINE_SIZE];	// the asm command
-	char part2[LINE_SIZE] = "";// the two operands, could be empty
+	char part2[LINE_SIZE] = "";    // the two operands, could be empty
 	char part3[LINE_SIZE] = "";
 	part3[0] = '\0';
 	Memory machineCode = 0;			// One line of converted asm code from the file
@@ -150,29 +149,29 @@ void convertToMachineCode(FILE* fin)
 		memory[address] = machineCode;
 		address++;
 	}
-	else if (part1[0] == 'm')  //move into a register
+	else if (part1[0] == 'm')    //move into a register
 	{
-		machineCode = MOVREG; //put the command MOVREG into the first
-		machineCode = machineCode | whichOperand(part2) << 3; // bitshifts 3 to the left
+		machineCode = MOVREG;    //put the command MOVREG into the first
+		machineCode = machineCode | whichOperand(part2) << 3;    // bitshifts 3 to the left
 		operand3 = whichOperand(part3);
-		machineCode = machineCode | operand3; //put the second operand 
+		machineCode = machineCode | operand3;    //put the second operand 
 		//assign the machine code to memory
 		memory[address] = machineCode;
 		address++;
 	}
-	else if (part1[0] == 'a')  //add into a register
+	else if (part1[0] == 'a')    //add into a register
 	{
-		machineCode = ADD; //put the command ADD into the first
-		machineCode = machineCode | whichOperand(part2) << 3; // bitshifts 3 to the left
+		machineCode = ADD;    //put the command ADD into the first
+		machineCode = machineCode | whichOperand(part2) << 3;    // bitshifts 3 to the left
 		operand3 = whichOperand(part3);
-		machineCode = machineCode | operand3; //put the second operand 
+		machineCode = machineCode | operand3;    //put the second operand 
 		//assign the machine code to memory
 		memory[address] = machineCode;
 		address++;
 	}
-	else if (part1[0] == 'p')  //put the command PUT into memory
+	else if (part1[0] == 'p')    //put the command PUT into memory
 	{
-		memory[address] = PUT; //put the command PUT into the first
+		memory[address] = PUT;    //put the command PUT into the first
 		address++;
 	}
 	if (operand3 == CONSTANT)
@@ -203,14 +202,14 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 	}
 	part1[ index2 ] = '\0';				// add the string stopper
 
-	if ( line[ index ] == '\0' )  //no space, command has no other parts
+	if ( line[ index ] == '\0' )    //no space, command has no other parts
 	{
 		strcpy( part2, "\0" );
 		strcpy( part3, "\0" );
 	}
 	else
 	{
-		printf( "\nIndex is: %d", index );  //debugging remove when working
+		printf( "\nIndex is: %d", index );    //debugging remove when working
 
 		// skip the space
 		index++;
@@ -256,6 +255,7 @@ void runMachineCode()
 	Memory mask2 = 24;    //000 11 000
 	Memory mask3 = 7;	  //000 00 111
 	Memory part1, part2, part3; //command, operand1, 
+	Memory newAddr;  //for MOVMEM, the new address to move to
 	int value1, value2;   //the actual values in the registers or constants
 
 	address = 0;
@@ -268,26 +268,29 @@ void runMachineCode()
 		part3 = fullCommand & mask3;
 		if (part1 == MOVREG)
 		{
-			value1 = getValue( part3 ); //get the value from part3, looks at operand, returns value
-			putValue( part2, value1 ); // first part is register, second is a value: puts value where part2 says to go
+			value1 = getValue( part3 );    //get the value from part3, looks at operand, returns value
+			putValue( part2, value1 );    // first part is register, second is a value: puts value where part2 says to go
 			//put the value into the register specified by part2
 		}
 		if (part1 == ADD)
 		{
-			value1 = getValue(part2); //retrieve value from given register
-			value2 = value1 + getValue(part3); //add both values together
-			putValue(part2, value2); //insert new value into given register
+			value1 = getValue(part2);    //retrieve value from given register
+			value2 = value1 + getValue(part3);    //add both values together
+			putValue(part2, value2);    //insert new value into given register
 		}
 		if (part3 == PUT)
 		{
-			printf("\t\t AX is %d\n", regis.AX); //prints the contents of register AX
+			printf("\t\t AX is %d\n", regis.AX);    //prints the contents of register AX
 		}
-		//if (part2[0] == "[")
-		//{
+		if (part1 == MOVMEM)
+		{
+			value1 = getValue(part2);    //get the value from part2, looks at operand, returns value
+			newAddr = memory[ address ];    //get the addr   ess from the next memory location
+			address++;
+			memory[ newAddr ] = value1;    //put the value into the memory location specified
+		}
 
-		//}
-
-		fullCommand = memory[address];  //the next command
+		fullCommand = memory[address];   //the next command
 		address++;
 		//debugging, comment out when you don't need it
 		printMemoryDump();
@@ -339,9 +342,9 @@ Prints memory in
 ----------------------------------------------------------------*/
 void printMemoryDumpHex( )
 {
-	int numRows = MAX / COL + 1;	//number of rows that will print
-	int carryOver = MAX % COL;		//number of columns on the bottom row
-	int location;   //the current location being called
+	int numRows = MAX / COL + 1;    //number of rows that will print
+	int carryOver = MAX % COL;    //number of columns on the bottom row
+	int location;    //the current location being called
 	for ( int row = 0; row < numRows; row++ )
 	{
 		location = row;
@@ -393,6 +396,10 @@ int whichOperand( char operand[LINE_SIZE] )
 		return DXREG;
 	}
 	else if ( isdigit( letter ) )
+	{
+		return CONSTANT;
+	}
+	else if ( letter == '[' )
 	{
 		return CONSTANT;
 	}
@@ -502,5 +509,5 @@ Memory getValue(Memory operand)
 }
 
 /*********************   Problems   ********************
--whichOperand function definition not being found somehow
+-whichOperand function definition not being found somehow -> still runs fine
 ----------------------------------------------------------------*/
