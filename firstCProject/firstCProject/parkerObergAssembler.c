@@ -186,7 +186,13 @@ void convertToMachineCode(FILE* fin)
 
 
 /********************   splitCommand   ***********************
-splits a line of asm into it's parts
+* splits a line of asm into it's parts
+* parameters:
+* char line[] - the full line of asm
+* char part1[] - the command
+* char part2[] - the first operand
+* char part3[] - the second operand
+* return value: none
 -----------------------------------------------------------*/
 void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 {
@@ -248,6 +254,7 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 /********************   runMachineCode   ***********************
 Executes the machine code that is in memory, the virtual machine
 add parameters and return value
+parameters: none
 -----------------------------------------------------------*/
 void runMachineCode()
 {
@@ -509,5 +516,5 @@ Memory getValue(Memory operand)
 }
 
 /*********************   Problems   ********************
--whichOperand function definition not being found somehow -> still runs fine
+-whichOperand function definition not being found even though it is defined below -> still runs fine
 ----------------------------------------------------------------*/
