@@ -266,10 +266,10 @@ void runMachineCode()
 		{
 			printf("\t\t AX is %d\n", regis.AX); //prints the contents of register AX
 		}
-		if (part2[0] == "[")
-		{
+		//if (part2[0] == "[")
+		//{
 
-		}
+		//}
 
 		fullCommand = memory[address];  //the next command
 		address++;
@@ -352,10 +352,11 @@ void printMemoryDumpHex( )
 /*****************************************************************************/
 
 /*********************   whichOperand   ***************************
-/* changes the letter of the register to a number parameters:
-/* letter - the first letter of the operand, register, number, [
-/* return value - the number of the register
-/*--------------------------------------------------------------*/
+* changes the letter of the register to a number 
+* parameters:
+* letter - the first letter of the operand, register, number, [
+* return value - the number of the register
+*--------------------------------------------------------------*/
 int whichOperand( char operand[LINE_SIZE] )
 {
 	char letter = operand[ 0 ];
@@ -485,5 +486,5 @@ Memory getValue(Memory operand)
 }
 
 /*********************   Problems   ********************
--whichOperand function not being called correctly
+-whichOperand function definition not being found somehow
 ----------------------------------------------------------------*/
