@@ -27,6 +27,8 @@ char ASM_FILE_NAME[ ] = "part3PO.asm";
 //commands
 #define HALT 5
 #define MOVREG 192
+#define MOVMEM 224
+#define ADDRESS 6
 #define ADD 160
 #define PUT 7
 
@@ -263,6 +265,10 @@ void runMachineCode()
 		if (part3 == PUT)
 		{
 			printf("\t\t AX is %d\n", regis.AX); //prints the contents of register AX
+		}
+		if (part2[0] == "[")
+		{
+
 		}
 
 		fullCommand = memory[address];  //the next command
