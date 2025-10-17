@@ -15,7 +15,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <None Include="part4PO.asm">
+    <None Include="part5PO.asm">
       <Filter>Source Files</Filter>
     </None>
   </ItemGroup>
