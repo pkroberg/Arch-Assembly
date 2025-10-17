@@ -124,6 +124,21 @@ void convertToMachineCode(FILE* fin)
 	Memory operand3 = 0;
 
 	fgets(line, LINE_SIZE, fin);		// Takes one line from the asm file
+
+	//skip blanks and numbers
+	if ( line[0] == '\n')
+	{
+		address++;
+		return;
+	}
+	if (isdigit(line[0]))
+	{
+		//convert to number and put in memory
+		memory[ address ] = convertToNumber(line, 0);
+		address++;
+		return;
+	}
+
 	changeToLowerCase(line);
 
 	splitCommand(line, part1, part2, part3);
@@ -149,7 +164,7 @@ void convertToMachineCode(FILE* fin)
 		machineCode = machineCode | whichOperand(part2) << 3;    // bitshifts 3 to the left
 		operand3 = whichOperand(part3);
 		machineCode = machineCode | operand3;    //put the second operand 
-		//assign the machine code to memory
+		                                         //assign the machine code to memory
 		memory[address] = machineCode;
 		address++;
 	}
@@ -289,6 +304,12 @@ void runMachineCode()
 			newAddr = memory[ address ];    //get the address from the next memory location
 			address++;
 			memory[ newAddr ] = value1;    //put the value into the memory location specified
+		}
+		//if address is larger than some number, pause and print memory dump
+		if (address > 50 && address % 10 == 0)
+		{
+			printMemoryDump();
+			system("pause");
 		}
 
 		fullCommand = memory[address];   //the next command
@@ -477,6 +498,8 @@ void putValue(int operand, int value)
 		regis.CX = value;
 	else if (operand == DXREG)
 		regis.DX = value;
+	else if (operand == ADDRESS)
+		memory[address] = value;    //if the operand is an address, put the value in the current memory location
 }
 
 /*********************   getValue   ********************
@@ -506,6 +529,11 @@ Memory getValue(Memory operand)
 		value = memory[address];
 		address++;
 		return value;
+	case ADDRESS:
+		value = memory[address];    //location where value is stored
+		address++;
+		return memory[value];    //return the value at that location
+
 	}
 }
 

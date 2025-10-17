@@ -1,6 +1,9 @@
-mov bx 27
-mov ax 30
+mov ax [10]
+mov bx [11]
 add ax bx
-mov [9] bx
-put
+mov [12] ax
 halt
+
+
+100
+654
