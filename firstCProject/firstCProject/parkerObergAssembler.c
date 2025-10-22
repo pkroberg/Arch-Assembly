@@ -31,6 +31,7 @@ char ASM_FILE_NAME[ ] = "part5PO.asm";
 #define ADDRESS 6
 #define ADD 160
 #define PUT 7
+#define CMP 96
 
 //boolean
 #define TRUE 1
@@ -188,9 +189,19 @@ void convertToMachineCode(FILE* fin)
 		memory[address] = convertToNumber(part3, 0);
 		address++;
 	}
+	else if (part1[0] == 'c')
+	{
+		machineCode = CMP;         //put the command CMP into the first
+		machineCode = machineCode | whichOperand( part2 ) << 3;
+		operand3 = whichOperand( part3 );
+		machineCode = machineCode | operand3;     //put the second operand
+		//assign the machine code to memory
+		memory[ address ] = machineCode;
+		address++;
+	}
 	//output memory, for debugging, comment out when you don't need it. could use printMemoryDumpHex
-	//printf("\n");
-	//printMemoryDump();
+	printf("\n");
+	printMemoryDump();
 }
 
 
@@ -302,6 +313,23 @@ void runMachineCode()
 			newAddr = memory[ address ];     //get the address from the next memory location
 			address++;
 			memory[ newAddr ] = value1;      //put the value into the memory location specified
+		}
+		if (part1 == CMP)
+		{
+			value1 = getValue(part2);        //get the value from part2, looks at operand, returns value
+			value2 = getValue(part3);        //get the value from part3, looks at operand, returns value
+			if ( value1 < value2 )
+			{
+				regis.flag = -1;              //set flag to less than
+			}
+			else if ( value1 == value2 )
+			{
+				regis.flag = 0;               //set flag to equal
+			}
+			else
+			{
+				regis.flag = 1;               //set flag to greater than
+			}
 		}
 		//if address is larger than some number, pause and print memory dump
 		if (address > 50 && address % 10 == 0)

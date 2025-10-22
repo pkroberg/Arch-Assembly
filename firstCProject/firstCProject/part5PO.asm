@@ -1,12 +1,5 @@
-mov cx 10
-mov dx cx
-mov ax [14]
-mov bx [15]
-add ax bx
-mov [17] ax
+mov ax 10
+mov bx 10
+cmp ax bx
 put
 halt
-
-
-100
-654
