@@ -1,5 +1,5 @@
 mov ax 10
-mov bx 10
-cmp ax bx
+mov bx 5
+cmp ax [4]
 put
 halt

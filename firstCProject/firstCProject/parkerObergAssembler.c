@@ -198,6 +198,12 @@ void convertToMachineCode(FILE* fin)
 		//assign the machine code to memory
 		memory[ address ] = machineCode;
 		address++;
+		//check if part2 or part3 are constants or addresses
+		if ( operand3 == CONSTANT || operand3 == ADDRESS )
+		{
+			memory[ address ] = convertToNumber( part3, 0 );
+			address++;
+		}
 	}
 	//output memory, for debugging, comment out when you don't need it. could use printMemoryDumpHex
 	printf("\n");
