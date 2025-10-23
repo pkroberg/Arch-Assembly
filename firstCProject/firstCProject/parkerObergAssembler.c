@@ -32,6 +32,7 @@ char ASM_FILE_NAME[ ] = "part5PO.asm";
 #define ADD 160
 #define PUT 7
 #define CMP 96
+#define GET 8
 
 //boolean
 #define TRUE 1
@@ -145,7 +146,6 @@ void convertToMachineCode(FILE* fin)
 	splitCommand(line, part1, part2, part3);
 	if (part1[0] == 'h')  //halt
 	{
-
 		memory[address] = HALT;
 		address++;
 	}
@@ -204,6 +204,11 @@ void convertToMachineCode(FILE* fin)
 			memory[ address ] = convertToNumber( part3, 0 );
 			address++;
 		}
+	}
+	if (part1[0] == 'g')     //get command
+	{
+		memory[address] = GET;     //put the command GET into the first
+		address++;
 	}
 	//output memory, for debugging, comment out when you don't need it. could use printMemoryDumpHex
 	printf("\n");
@@ -336,6 +341,14 @@ void runMachineCode()
 			{
 				regis.flag = 1;               //set flag to greater than
 			}
+		}
+		if (fullCommand == GET)
+		{
+			int inputValue;
+			printf("GET -> Enter an integer: ");
+			scanf_s("%d", &inputValue);     //get user input
+			//store input in AX register
+			regis.AX = inputValue;
 		}
 		//if address is larger than some number, pause and print memory dump
 		if (address > 50 && address % 10 == 0)
