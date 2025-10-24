@@ -33,6 +33,14 @@ char ASM_FILE_NAME[ ] = "part5PO.asm";
 #define PUT 7
 #define CMP 96
 #define GET 8
+//jump commands
+#define JMP 9  //unconditional jump
+#define JE 10  //jump if equal
+#define JG 11  //jump if greater
+#define JL 12  //jump if less than
+#define JNE 13 //jump if not equal
+#define JGE 14 //jump if greater than or equal
+#define JLE 15 //jump if less than or equal
 
 //boolean
 #define TRUE 1
@@ -115,81 +123,81 @@ FILE* fin -
  the file pointer to the asm file
  return value: none
 ---------------------------------------------------------------------*/
-void convertToMachineCode(FILE* fin)
+void convertToMachineCode( FILE* fin )
 {
-	char line[LINE_SIZE];	      	// full command
-	char part1[LINE_SIZE];	      	// the asm command
-	char part2[LINE_SIZE] = "";      // the two operands, could be empty
-	char part3[LINE_SIZE] = "";
-	part3[0] = '\0';
+	char line[ LINE_SIZE ];	      	// full command
+	char part1[ LINE_SIZE ];	      	// the asm command
+	char part2[ LINE_SIZE ] = "";      // the two operands, could be empty
+	char part3[ LINE_SIZE ] = "";
+	part3[ 0 ] = '\0';
 	Memory machineCode = 0;			   // One line of converted asm code from the file
 	Memory operand3 = 0;
 
-	fgets(line, LINE_SIZE, fin);     // Takes one line from the asm file
+	fgets( line, LINE_SIZE, fin );     // Takes one line from the asm file
 
 	//skip blanks and numbers
-	if ( line[0] == '\n')
+	if ( line[ 0 ] == '\n' )
 	{
 		address++;
 		return;
 	}
-	if (isdigit(line[0]))
+	if ( isdigit( line[ 0 ] ) )
 	{
 		//convert to number and put in memory
-		memory[ address ] = convertToNumber(line, 0);
+		memory[ address ] = convertToNumber( line, 0 );
 		address++;
 		return;
 	}
 
-	changeToLowerCase(line);
+	changeToLowerCase( line );
 
-	splitCommand(line, part1, part2, part3);
-	if (part1[0] == 'h')  //halt
+	splitCommand( line, part1, part2, part3 );
+	if ( part1[ 0 ] == 'h' )  //halt
 	{
-		memory[address] = HALT;
+		memory[ address ] = HALT;
 		address++;
 	}
-	else if (part1[0] == 'm')       //move into a register
+	else if ( part1[ 0 ] == 'm' )       //move into a register
 	{
-		if (part2[0] == '[')         //if moving from memory
+		if ( part2[ 0 ] == '[' )         //if moving from memory
 		{
 			machineCode = MOVMEM;     //put the command MOVMEM into the first
 			//swap part2 and part3
-			char temp[LINE_SIZE];
-			strcpy(temp, part2);
-			strcpy(part2, part3);
-			strcpy(part3, temp);
+			char temp[ LINE_SIZE ];
+			strcpy( temp, part2 );
+			strcpy( part2, part3 );
+			strcpy( part3, temp );
 		}
 		else
 		machineCode = MOVREG;        //put the command MOVREG into the first
-		machineCode = machineCode | whichOperand(part2) << 3;     // bitshifts 3 to the left
-		operand3 = whichOperand(part3);
-		machineCode = machineCode | operand3;     //put the second operand 
-		                                          //assign the machine code to memory
-		memory[address] = machineCode;
-		address++;
-	}
-	else if (part1[0] == 'a')     //add into a register
-	{
-		machineCode = ADD;         //put the command ADD into the first
-		machineCode = machineCode | whichOperand(part2) << 3;    // bitshifts 3 to the left
-		operand3 = whichOperand(part3);
+		machineCode = machineCode | whichOperand( part2 ) << 3;     // bitshifts 3 to the left
+		operand3 = whichOperand( part3 );
 		machineCode = machineCode | operand3;     //put the second operand 
 		//assign the machine code to memory
-		memory[address] = machineCode;
+		memory[ address ] = machineCode;
 		address++;
 	}
-	else if (part1[0] == 'p')     //put the command PUT into memory
+	else if ( part1[ 0 ] == 'a' )     //add into a register
 	{
-		memory[address] = PUT;     //put the command PUT into the first
+		machineCode = ADD;         //put the command ADD into the first
+		machineCode = machineCode | whichOperand( part2 ) << 3;    // bitshifts 3 to the left
+		operand3 = whichOperand( part3 );
+		machineCode = machineCode | operand3;     //put the second operand 
+		//assign the machine code to memory
+		memory[ address ] = machineCode;
 		address++;
 	}
-	if (operand3 == CONSTANT || operand3 == ADDRESS)
+	else if ( part1[ 0 ] == 'p' )     //put the command PUT into memory
 	{
-		memory[address] = convertToNumber(part3, 0);
+		memory[ address ] = PUT;     //put the command PUT into the first
 		address++;
 	}
-	else if (part1[0] == 'c')
+	if ( operand3 == CONSTANT || operand3 == ADDRESS )
+	{
+		memory[ address ] = convertToNumber( part3, 0 );
+		address++;
+	}
+	else if ( part1[ 0 ] == 'c' )
 	{
 		machineCode = CMP;         //put the command CMP into the first
 		machineCode = machineCode | whichOperand( part2 ) << 3;
@@ -205,11 +213,32 @@ void convertToMachineCode(FILE* fin)
 			address++;
 		}
 	}
-	if (part1[0] == 'g')     //get command
+	if ( part1[ 0 ] == 'g' )   
 	{
-		memory[address] = GET;     //put the command GET into the first
+		memory[ address ] = GET;     //put the command GET into the first
 		address++;
 	}
+	else if ( part1[ 0 ] == 'j' )
+	{
+		if ( strcmp( part1, "jmp" ) == 0 )
+			memory[ address++ ] = JMP;
+		else if ( strcmp( part1, "je" ) == 0 )
+			memory[ address++ ] = JE;
+		else if ( strcmp( part1, "jg" ) == 0 )
+			memory[ address++ ] = JG;
+		else if ( strcmp( part1, "jl" ) == 0 )
+			memory[ address++ ] = JL;
+		else if ( strcmp( part1, "jne" ) == 0 )
+			memory[ address++ ] = JNE;
+		else if ( strcmp( part1, "jge" ) == 0 )
+			memory[ address++ ] = JGE;
+		else if ( strcmp( part1, "jle" ) == 0 )
+			memory[ address++ ] = JLE;
+
+		// next word = address to jump to
+		memory[ address++ ] = convertToNumber( part2, 0 );
+	}
+
 	//output memory, for debugging, comment out when you don't need it. could use printMemoryDumpHex
 	printf("\n");
 	printMemoryDump();
@@ -350,6 +379,43 @@ void runMachineCode()
 			//store input in AX register
 			regis.AX = inputValue;
 		}
+		//jump commands
+		if ( fullCommand >= JMP && fullCommand <= JLE )
+		{
+			Memory target = memory[ address ];  // second word = jump target
+			address++;                        // move past the target word
+
+			int shouldJump = FALSE;
+
+			switch ( fullCommand )
+			{
+				case JMP:
+					shouldJump = TRUE;
+					break;
+				case JE:
+					if ( regis.flag == 0 ) shouldJump = TRUE;
+					break;
+				case JG:
+					if ( regis.flag > 0 ) shouldJump = TRUE;
+					break;
+				case JL:
+					if ( regis.flag < 0 ) shouldJump = TRUE;
+					break;
+				case JNE:
+					if ( regis.flag != 0 ) shouldJump = TRUE;
+					break;
+				case JGE:
+					if ( regis.flag >= 0 ) shouldJump = TRUE;
+					break;
+				case JLE:
+					if ( regis.flag <= 0 ) shouldJump = TRUE;
+					break;
+			}
+
+			if ( shouldJump )
+				address = target;
+		}
+
 		//if address is larger than some number, pause and print memory dump
 		if (address > 50 && address % 10 == 0)
 		{
