@@ -28,19 +28,19 @@ char ASM_FILE_NAME[ ] = "part5PO.asm";
 #define HALT 5
 #define MOVREG 192
 #define MOVMEM 224
-#define ADDRESS 6
+#define ADDRESS 4
 #define ADD 160
 #define PUT 7
 #define CMP 96
-#define GET 8
+#define GET 6
 //jump commands
-#define JMP 9  //unconditional jump
-#define JE 10  //jump if equal
-#define JG 11  //jump if greater
-#define JL 12  //jump if less than
-#define JNE 13 //jump if not equal
-#define JGE 14 //jump if greater than or equal
-#define JLE 15 //jump if less than or equal
+#define JMP 14  //unconditional jump
+#define JE 8  //jump if equal
+#define JA 12  //jump if above
+#define JB 10  //jump if below
+#define JNE 9 //jump if not equal
+#define JAE 13 //jump if above or equal
+#define JBE 11 //jump if below or equal
 
 //boolean
 #define TRUE 1
@@ -224,16 +224,16 @@ void convertToMachineCode( FILE* fin )
 			memory[ address++ ] = JMP;
 		else if ( strcmp( part1, "je" ) == 0 )
 			memory[ address++ ] = JE;
-		else if ( strcmp( part1, "jg" ) == 0 )
-			memory[ address++ ] = JG;
-		else if ( strcmp( part1, "jl" ) == 0 )
-			memory[ address++ ] = JL;
+		else if ( strcmp( part1, "ja" ) == 0 )
+			memory[ address++ ] = JA;
+		else if ( strcmp( part1, "jb" ) == 0 )
+			memory[ address++ ] = JB;
 		else if ( strcmp( part1, "jne" ) == 0 )
 			memory[ address++ ] = JNE;
-		else if ( strcmp( part1, "jge" ) == 0 )
-			memory[ address++ ] = JGE;
-		else if ( strcmp( part1, "jle" ) == 0 )
-			memory[ address++ ] = JLE;
+		else if ( strcmp( part1, "jae" ) == 0 )
+			memory[ address++ ] = JAE;
+		else if ( strcmp( part1, "jbe" ) == 0 )
+			memory[ address++ ] = JBE;
 
 		// next word = address to jump to
 		memory[ address++ ] = convertToNumber( part2, 0 );
@@ -380,41 +380,34 @@ void runMachineCode()
 			regis.AX = inputValue;
 		}
 		//jump commands
-		if ( fullCommand >= JMP && fullCommand <= JLE )
+		switch ( fullCommand )
 		{
-			Memory target = memory[ address ];  // second word = jump target
-			address++;                        // move past the target word
-
-			int shouldJump = FALSE;
-
-			switch ( fullCommand )
+			case JMP:
+			case JE:
+			case JA:
+			case JB:
+			case JNE:
+			case JAE:
+			case JBE:
 			{
-				case JMP:
-					shouldJump = TRUE;
-					break;
-				case JE:
-					if ( regis.flag == 0 ) shouldJump = TRUE;
-					break;
-				case JG:
-					if ( regis.flag > 0 ) shouldJump = TRUE;
-					break;
-				case JL:
-					if ( regis.flag < 0 ) shouldJump = TRUE;
-					break;
-				case JNE:
-					if ( regis.flag != 0 ) shouldJump = TRUE;
-					break;
-				case JGE:
-					if ( regis.flag >= 0 ) shouldJump = TRUE;
-					break;
-				case JLE:
-					if ( regis.flag <= 0 ) shouldJump = TRUE;
-					break;
+				Memory target = memory[ address++ ];
+				int shouldJump = 0;
+				switch ( fullCommand )
+				{
+					case JMP: shouldJump = 1; break;
+					case JE: shouldJump = ( regis.flag == 0 ); break;
+					case JA: shouldJump = ( regis.flag > 0 ); break;
+					case JB: shouldJump = ( regis.flag < 0 ); break;
+					case JNE: shouldJump = ( regis.flag != 0 ); break;
+					case JAE: shouldJump = ( regis.flag >= 0 ); break;
+					case JBE: shouldJump = ( regis.flag <= 0 ); break;
+				}
+				if ( shouldJump )
+					address = target;
+				break;
 			}
-
-			if ( shouldJump )
-				address = target;
 		}
+
 
 		//if address is larger than some number, pause and print memory dump
 		if (address > 50 && address % 10 == 0)
