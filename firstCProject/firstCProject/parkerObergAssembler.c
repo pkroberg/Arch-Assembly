@@ -1,7 +1,7 @@
 // name: Parker Oberg
 // Assembler
-// date: 10/10/2025
-// i/o files: part5PO.asm
+// date: 10/24/2025
+// i/o files: part1split.asm, part2mov.asm, part3add.asm, part4storingValues.asm, part5data.asm
 // description: Program that simulates an assembler in C
 
 #define _CRT_SECURE_NO_WARNINGS     // lets us use deprecated code
@@ -11,9 +11,9 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part5PO.asm";
+char ASM_FILE_NAME[ ] = "part5data.asm";
 
-#define MAX 150			// strlen of simulators memory can be changed
+#define MAX 150			 // strlen of simulators memory can be changed
 #define COL 7			    // number of columns for output
 #define LINE_SIZE 20	    // For c-strings
 
@@ -34,13 +34,13 @@ char ASM_FILE_NAME[ ] = "part5PO.asm";
 #define CMP 96
 #define GET 6
 //jump commands
-#define JMP 14  //unconditional jump
-#define JE 8  //jump if equal
-#define JA 12  //jump if above
-#define JB 10  //jump if below
-#define JNE 9 //jump if not equal
-#define JAE 13 //jump if above or equal
-#define JBE 11 //jump if below or equal
+#define JMP 14     //unconditional jump
+#define JE 8       //jump if equal
+#define JA 12      //jump if above
+#define JB 10      //jump if below
+#define JNE 9      //jump if not equal
+#define JAE 13     //jump if above or equal
+#define JBE 11     //jump if below or equal
 
 //boolean
 #define TRUE 1
@@ -59,33 +59,33 @@ struct Registers
 }regis;
 
 //GLOBAL VARIABLES
-typedef short int Memory;      //sets the type of memory to short int 
-Memory memory[MAX] = { 0 };    //global variable the memory of the virtual machine
-Memory address;                //global variable the current address in the virtual machine
+typedef short int Memory;       //sets the type of memory to short int 
+Memory memory[MAX] = { 0 };     //global variable the memory of the virtual machine
+Memory address;                 //global variable the current address in the virtual machine
 
 //function prototypes
-void runMachineCode( );	    // Executes the machine code
-void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] );	// splits line of asm into it's three parts
-void convertToMachineCode( FILE *fin );	  // Converts a single line of ASM to machine code
-void assembler( );			 // Converts the entire ASM file and stores it in memory
-void printMemoryDump( );	 // Prints memory with commands represented as integers
+void runMachineCode( );	                                                            // Executes the machine code
+void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] );     // splits line of asm into it's three parts
+void convertToMachineCode( FILE *fin );	                                          // Converts a single line of ASM to machine code
+void assembler( );			                                                         // Converts the entire ASM file and stores it in memory
+void printMemoryDump( );	                                                         // Prints memory with commands represented as integers
 
 // Helper functions prototypes
-int convertToNumber( char line[ ], int start );	// converts a sub-string to an int
-int whichOperand( char operand[]);			// Returns the number of the letter register
-void changeToLowerCase( char line[ ] );	// Changes each character to lower case
-void printMemoryDumpHex( );				   // Prints memory in hexidecimal
-void putValue(int operand, int value);    //puts a value into the correct place based on the operand type
-Memory getValue(Memory operand);          //gets a value from the correct place based on the operand type
+int convertToNumber( char line[ ], int start );     // converts a sub-string to an int
+int whichOperand( char operand[]);			          // Returns the number of the letter register
+void changeToLowerCase( char line[ ] );	          // Changes each character to lower case
+void printMemoryDumpHex( );				             // Prints memory in hexidecimal
+void putValue(int operand, int value);              //puts a value into the correct place based on the operand type
+Memory getValue(Memory operand);                    //gets a value from the correct place based on the operand type
 
 int main( )
 {
-	//printMemoryDump( );   //displays the starting memory, remove once code works
+	//printMemoryDump( );     //displays the starting memory, remove once code works
 	assembler( );
-	printf( "\n" );         //adds space for halt at top of memory
+	printf( "\n" );           //adds space for halt at top of memory
 	runMachineCode( );
 
-	printMemoryDump( );     //displays memory with final values
+	printMemoryDump( );       //displays memory with final values
 
 	printf( "\n" );
 	system( "pause" );
@@ -125,12 +125,12 @@ FILE* fin -
 ---------------------------------------------------------------------*/
 void convertToMachineCode( FILE* fin )
 {
-	char line[ LINE_SIZE ];	      	// full command
-	char part1[ LINE_SIZE ];	      	// the asm command
+	char line[ LINE_SIZE ];	      	  // full command
+	char part1[ LINE_SIZE ];	        // the asm command
 	char part2[ LINE_SIZE ] = "";      // the two operands, could be empty
 	char part3[ LINE_SIZE ] = "";
 	part3[ 0 ] = '\0';
-	Memory machineCode = 0;			   // One line of converted asm code from the file
+	Memory machineCode = 0;			     // One line of converted asm code from the file
 	Memory operand3 = 0;
 
 	fgets( line, LINE_SIZE, fin );     // Takes one line from the asm file
@@ -152,7 +152,7 @@ void convertToMachineCode( FILE* fin )
 	changeToLowerCase( line );
 
 	splitCommand( line, part1, part2, part3 );
-	if ( part1[ 0 ] == 'h' )  //halt
+	if ( part1[ 0 ] == 'h' )            //halt
 	{
 		memory[ address ] = HALT;
 		address++;
@@ -161,7 +161,7 @@ void convertToMachineCode( FILE* fin )
 	{
 		if ( part2[ 0 ] == '[' )         //if moving from memory
 		{
-			machineCode = MOVMEM;     //put the command MOVMEM into the first
+			machineCode = MOVMEM;         //put the command MOVMEM into the first
 			//swap part2 and part3
 			char temp[ LINE_SIZE ];
 			strcpy( temp, part2 );
@@ -169,27 +169,26 @@ void convertToMachineCode( FILE* fin )
 			strcpy( part3, temp );
 		}
 		else
-		machineCode = MOVREG;        //put the command MOVREG into the first
+		machineCode = MOVREG;           //put the command MOVREG into the first
 		machineCode = machineCode | whichOperand( part2 ) << 3;     // bitshifts 3 to the left
 		operand3 = whichOperand( part3 );
-		machineCode = machineCode | operand3;     //put the second operand 
+		machineCode = machineCode | operand3;                       //put the second operand 
 		//assign the machine code to memory
 		memory[ address ] = machineCode;
 		address++;
 	}
 	else if ( part1[ 0 ] == 'a' )     //add into a register
 	{
-		machineCode = ADD;         //put the command ADD into the first
-		machineCode = machineCode | whichOperand( part2 ) << 3;    // bitshifts 3 to the left
+		machineCode = ADD;             //put the command ADD into the first
+		machineCode = machineCode | whichOperand( part2 ) << 3;    
 		operand3 = whichOperand( part3 );
-		machineCode = machineCode | operand3;     //put the second operand 
-		//assign the machine code to memory
+		machineCode = machineCode | operand3;             
 		memory[ address ] = machineCode;
 		address++;
 	}
 	else if ( part1[ 0 ] == 'p' )     //put the command PUT into memory
 	{
-		memory[ address ] = PUT;     //put the command PUT into the first
+		memory[ address ] = PUT;       //put the command PUT into the first
 		address++;
 	}
 	if ( operand3 == CONSTANT || operand3 == ADDRESS )
@@ -199,11 +198,10 @@ void convertToMachineCode( FILE* fin )
 	}
 	else if ( part1[ 0 ] == 'c' )
 	{
-		machineCode = CMP;         //put the command CMP into the first
+		machineCode = CMP;             //put the command CMP into the first
 		machineCode = machineCode | whichOperand( part2 ) << 3;
 		operand3 = whichOperand( part3 );
-		machineCode = machineCode | operand3;     //put the second operand
-		//assign the machine code to memory
+		machineCode = machineCode | operand3; 
 		memory[ address ] = machineCode;
 		address++;
 		//check if part2 or part3 are constants or addresses
@@ -215,7 +213,7 @@ void convertToMachineCode( FILE* fin )
 	}
 	if ( part1[ 0 ] == 'g' )   
 	{
-		memory[ address ] = GET;     //put the command GET into the first
+		memory[ address ] = GET;      //put the command GET into the first
 		address++;
 	}
 	else if ( part1[ 0 ] == 'j' )
@@ -256,8 +254,8 @@ void convertToMachineCode( FILE* fin )
 -----------------------------------------------------------*/
 void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 {
-	int index = 0;     //the character location in the string line
-	int index2 = 0;    //character location in new string ie the parts
+	int index = 0;      //the character location in the string line
+	int index2 = 0;     //character location in new string ie the parts
 
 	//moves the first set of characters from line into instruction
 	while ( line[ index ] != ' ' && line[ index ] != '\0' && line[ index ] != '\n' )
@@ -316,12 +314,12 @@ parameters: none
 -----------------------------------------------------------*/
 void runMachineCode()
 {
-	Memory mask1 = 224;   //111 00 000
-	Memory mask2 = 24;    //000 11 000
-	Memory mask3 = 7;	  //000 00 111
-	Memory part1, part2, part3; //command, operand1, 
-	Memory newAddr;  //for MOVMEM, the new address to move to
-	int value1, value2;   //the actual values in the registers or constants
+	Memory mask1 = 224;             //111 00 000
+	Memory mask2 = 24;              //000 11 000
+	Memory mask3 = 7;	              //000 00 111
+	Memory part1, part2, part3;     //command, operand1, 
+	Memory newAddr;                 //for MOVMEM, the new address to move to
+	int value1, value2;             //the actual values in the registers or constants
 
 	address = 0;
 	Memory fullCommand = memory[address];
@@ -335,13 +333,12 @@ void runMachineCode()
 		{
 			value1 = getValue( part3 );     //get the value from part3, looks at operand, returns value
 			putValue( part2, value1 );      // first part is register, second is a value: puts value where part2 says to go
-			//put the value into the register specified by part2
 		}
 		if (part1 == ADD)
 		{
-			value1 = getValue(part2);               //retrieve value from given register
-			value2 = value1 + getValue(part3);      //add both values together
-			putValue(part2, value2);                //insert new value into given register
+			value1 = getValue(part2);                //retrieve value from given register
+			value2 = value1 + getValue(part3);       //add both values together
+			putValue(part2, value2);                 //insert new value into given register
 		}
 		if (part3 == PUT)
 		{
@@ -409,11 +406,11 @@ void runMachineCode()
 		}
 
 
-		//if address is larger than some number, pause and print memory dump
+		//if address is larger than some number, pause and print memory dump (infinite loop handling)
 		if (address > 50 && address % 10 == 0)
 		{
 			printMemoryDump();
-			printf( "ERROR\n" );
+			printf( "INFINITE LOOP!\n" );
 			system("pause");
 		}
 
@@ -534,9 +531,10 @@ int whichOperand( char operand[LINE_SIZE] )
 }
 
 /*********************ConvertToNumber ********************/
-/*  takes in a line and converts digits to a integer          
-/*  line - is the string of assembly code to convert           
-/*  start - is the location where the line is being converted, 
+/* takes in a line and converts digits to a integer  
+/* parameters:
+/* line - is the string of assembly code to convert           
+/* start - is the location where the line is being converted, 
 /*--------------------------------------------------------------*/
 int convertToNumber( char line[ ], int start )
 {
@@ -570,10 +568,10 @@ int convertToNumber( char line[ ], int start )
 }  //end convertToNumber
 
 /*********************   changeToLowerCase   ********************
-Changes each character to lower case
-*parameters:
-* line - the string that was entered the line is completely changed to lower case
-* return value: none
+/* Changes each character to lower case
+/* parameters:
+/* line - the string that was entered the line is completely changed to lower case
+/* return value: none
 ----------------------------------------------------------------*/
 void changeToLowerCase( char line[ ] )
 {
@@ -587,11 +585,11 @@ void changeToLowerCase( char line[ ] )
 
 
 /*********************   putValue   ********************
-Puts value where it belongs based on the operand type
-*parameters:
-* operand - the type of operand, register or constant
-* value - the value to be placed
-* return value: none
+/* Puts value where it belongs based on the operand type
+/* parameters:
+/* operand - the type of operand, register or constant
+/* value - the value to be placed
+/* return value: none
 ----------------------------------------------------------------*/
 void putValue(int operand, int value)
 {
@@ -608,10 +606,10 @@ void putValue(int operand, int value)
 }
 
 /*********************   getValue   ********************
-Gets value of the operand type
-*parameters:
-* operand - the type of operand, register or constant
-* return value: the value of the operand
+/* Gets value of the operand type
+/* parameters:
+/* operand - the type of operand, register or constant
+/* return value: the value of the operand
 ----------------------------------------------------------------*/
 Memory getValue(Memory operand)
 {
@@ -643,5 +641,6 @@ Memory getValue(Memory operand)
 }
 
 /*********************   Problems   ********************
--whichOperand function definition not being found even though it is defined below -> still runs fine
+/* - whichOperand function definition not being found even though it is defined below -> still runs fine
+/* - jump commands work in progress
 ----------------------------------------------------------------*/

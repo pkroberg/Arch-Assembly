@@ -176,7 +176,12 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <None Include="part5PO.asm" />
+    <None Include="part1split.asm" />
+    <None Include="part2mov.asm" />
+    <None Include="part3add.asm" />
+    <None Include="part4storingValues.asm" />
+    <None Include="part5data.asm" />
+    <None Include="part6selection.asm" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="parkerObergAssembler.c" />

@@ -15,7 +15,22 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <None Include="part5PO.asm">
+    <None Include="part5data.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part1split.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part2mov.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part3add.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part4storingValues.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part6selection.asm">
       <Filter>Source Files</Filter>
     </None>
   </ItemGroup>
