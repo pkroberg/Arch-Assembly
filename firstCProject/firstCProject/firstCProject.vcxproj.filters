@@ -30,7 +30,22 @@
     <None Include="part4storingValues.asm">
       <Filter>Source Files</Filter>
     </None>
-    <None Include="part6selection.asm">
+    <None Include="part6jumpAbovePO.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part6jumpBelowPO.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part6jumpEqualPO.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part6jumpNotEqualPO.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part6jumpAboveEqualPO.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part6jumpBelowEqualPO.asm">
       <Filter>Source Files</Filter>
     </None>
   </ItemGroup>

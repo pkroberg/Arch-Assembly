@@ -1,8 +1,12 @@
 // name: Parker Oberg
 // Assembler
 // date: 10/24/2025
-// i/o files: part1split.asm, part2mov.asm, part3add.asm, part4storingValues.asm, part5data.asm
+// i/o files: part1split.asm, part2mov.asm, part3add.asm, part4storingValues.asm, part5data.asm, part6jumpBelowEqualPO.asm, part6jumpAbovePO.asm, part6jumpBelowEqualPO.asm, part6jumpBelowPO.asm, part6jumpEqualPO.asm, part6jumpNotEqualPO.asm
 // description: Program that simulates an assembler in C
+// 
+// todo:
+//		change asm file names to include initials
+//    add brackets to jump addresses in asm files
 
 #define _CRT_SECURE_NO_WARNINGS     // lets us use deprecated code
 
@@ -11,7 +15,7 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part5data.asm";
+char ASM_FILE_NAME[ ] = "part6jumpBelowEqualPO.asm";
 
 #define MAX 150			 // strlen of simulators memory can be changed
 #define COL 7			    // number of columns for output
@@ -34,13 +38,13 @@ char ASM_FILE_NAME[ ] = "part5data.asm";
 #define CMP 96
 #define GET 6
 //jump commands
-#define JMP 14     //unconditional jump
 #define JE 8       //jump if equal
-#define JA 12      //jump if above
-#define JB 10      //jump if below
 #define JNE 9      //jump if not equal
-#define JAE 13     //jump if above or equal
+#define JB 10      //jump if below
 #define JBE 11     //jump if below or equal
+#define JA 12      //jump if above
+#define JAE 13     //jump if above or equal
+#define JMP 14     //unconditional jump
 
 //boolean
 #define TRUE 1
@@ -238,8 +242,8 @@ void convertToMachineCode( FILE* fin )
 	}
 
 	//output memory, for debugging, comment out when you don't need it. could use printMemoryDumpHex
-	printf("\n");
-	printMemoryDump();
+	//printf("\n");
+	//printMemoryDump();
 }
 
 
