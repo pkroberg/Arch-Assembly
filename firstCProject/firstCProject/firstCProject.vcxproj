@@ -176,11 +176,11 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <None Include="part1split.asm" />
-    <None Include="part2mov.asm" />
-    <None Include="part3add.asm" />
-    <None Include="part4storingValues.asm" />
-    <None Include="part5data.asm" />
+    <None Include="part1splitPO.asm" />
+    <None Include="part2movPO.asm" />
+    <None Include="part3addPO.asm" />
+    <None Include="part4storingValuesPO.asm" />
+    <None Include="part5dataPO.asm" />
     <None Include="part6jumpAboveEqualPO.asm" />
     <None Include="part6jumpAbovePO.asm" />
     <None Include="part6jumpBelowEqualPO.asm" />

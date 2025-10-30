@@ -1,12 +1,23 @@
 // name: Parker Oberg
 // Assembler
 // date: 10/24/2025
-// i/o files: part1split.asm, part2mov.asm, part3add.asm, part4storingValues.asm, part5data.asm, part6jumpBelowEqualPO.asm, part6jumpAbovePO.asm, part6jumpBelowEqualPO.asm, part6jumpBelowPO.asm, part6jumpEqualPO.asm, part6jumpNotEqualPO.asm
-// description: Program that simulates an assembler in C
 // 
-// todo:
-//		change asm file names to include initials
-//    add brackets to jump addresses in asm files
+// i/o files: 
+// 
+//		part1splitPO.asm
+//		part2movPO.asm
+//		part3addPO.asm
+//		part4storingValuesPO.asm
+//		part5dataPO.asm
+//    part6jumpAboveEqualPO.asm
+//		part6jumpAbovePO.asm
+//		part6jumpBelowEqualPO.asm
+//		part6jumpBelowPO.asm
+//		part6jumpEqualPO.asm
+//		part6jumpNotEqualPO.asm
+// 
+// description: Program that simulates an assembler in C
+
 
 #define _CRT_SECURE_NO_WARNINGS     // lets us use deprecated code
 
@@ -15,7 +26,7 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part6jumpBelowEqualPO.asm";
+char ASM_FILE_NAME[ ] = "part6jumpNotEqualPO.asm";
 
 #define MAX 150			 // strlen of simulators memory can be changed
 #define COL 7			    // number of columns for output
@@ -79,8 +90,8 @@ int convertToNumber( char line[ ], int start );     // converts a sub-string to 
 int whichOperand( char operand[]);			          // Returns the number of the letter register
 void changeToLowerCase( char line[ ] );	          // Changes each character to lower case
 void printMemoryDumpHex( );				             // Prints memory in hexidecimal
-void putValue(int operand, int value);              //puts a value into the correct place based on the operand type
-Memory getValue(Memory operand);                    //gets a value from the correct place based on the operand type
+void putValue(int operand, int value);              // puts a value into the correct place based on the operand type
+Memory getValue(Memory operand);                    // gets a value from the correct place based on the operand type
 
 int main( )
 {
@@ -646,5 +657,4 @@ Memory getValue(Memory operand)
 
 /*********************   Problems   ********************
 /* - whichOperand function definition not being found even though it is defined below -> still runs fine
-/* - jump commands work in progress
 ----------------------------------------------------------------*/

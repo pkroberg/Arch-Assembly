@@ -15,19 +15,19 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <None Include="part5data.asm">
+    <None Include="part5dataPO.asm">
       <Filter>Source Files</Filter>
     </None>
-    <None Include="part1split.asm">
+    <None Include="part1splitPO.asm">
       <Filter>Source Files</Filter>
     </None>
-    <None Include="part2mov.asm">
+    <None Include="part2movPO.asm">
       <Filter>Source Files</Filter>
     </None>
-    <None Include="part3add.asm">
+    <None Include="part3addPO.asm">
       <Filter>Source Files</Filter>
     </None>
-    <None Include="part4storingValues.asm">
+    <None Include="part4storingValuesPO.asm">
       <Filter>Source Files</Filter>
     </None>
     <None Include="part6jumpAbovePO.asm">
