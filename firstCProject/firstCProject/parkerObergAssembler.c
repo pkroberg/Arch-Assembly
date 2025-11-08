@@ -15,6 +15,7 @@
 //		part6jumpBelowPO.asm
 //		part6jumpEqualPO.asm
 //		part6jumpNotEqualPO.asm
+//		part7loopPO.asm
 // 
 // description: Program that simulates an assembler in C
 
@@ -26,7 +27,7 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part6jumpNotEqualPO.asm";
+char ASM_FILE_NAME[ ] = "part2movPO.asm";
 
 #define MAX 150			  // strlen of simulators memory can be changed
 #define COL 7			     // number of columns for output

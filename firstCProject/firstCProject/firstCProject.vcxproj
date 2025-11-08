@@ -187,6 +187,7 @@
     <None Include="part6jumpBelowPO.asm" />
     <None Include="part6jumpEqualPO.asm" />
     <None Include="part6jumpNotEqualPO.asm" />
+    <None Include="part7loopPO.asm" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="parkerObergAssembler.c" />
