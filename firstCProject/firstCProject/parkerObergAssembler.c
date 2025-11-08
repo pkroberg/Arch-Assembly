@@ -173,17 +173,58 @@ void convertToMachineCode( FILE* fin )
 		address++;
 		return;
 	}
-	else if ( part1[ 0 ] == 'p' )     //put the command PUT into memory
+	else if ( part1[ 0 ] == 'p' )       //put
 	{
-		memory[ address ] = PUT;       //put the command PUT into the machine code
+		memory[ address ] = PUT; 
 		address++;
 		return;
 	}
 	if ( part1[ 0 ] == 'g' )
 	{
-		memory[ address ] = GET;      //put the command GET into the machine code
+		memory[ address ] = GET;         //get
 		address++;
 		return;
+	}
+	else if ( part1[ 0 ] == 'j' )
+	{
+		if ( strcmp( part1, "jmp" ) == 0 )
+		{
+			memory[ address ] = JMP;
+			address++;
+		}
+		else if ( strcmp( part1, "je" ) == 0 )
+		{
+			memory[ address ] = JE;
+			address++;
+		}
+		else if ( strcmp( part1, "ja" ) == 0 )
+		{
+			memory[ address ] = JA;
+			address++;
+		}
+		else if ( strcmp( part1, "jb" ) == 0 )
+		{
+			memory[ address ] = JB;
+			address++;
+		}
+		else if ( strcmp( part1, "jne" ) == 0 )
+		{
+			memory[ address ] = JNE;
+			address++;
+		}
+		else if ( strcmp( part1, "jae" ) == 0 )
+		{
+			memory[ address ] = JAE;
+			address++;
+		}
+		else if ( strcmp( part1, "jbe" ) == 0 )
+		{
+			memory[ address ] = JBE;
+			address++;
+		}
+
+		// next word = address to jump to
+		memory[ address++ ] = convertToNumber( part2, 0 );
 	}
 	else if ( part1[ 0 ] == 'm' )       //move into a register
 	{
@@ -197,13 +238,15 @@ void convertToMachineCode( FILE* fin )
 			strcpy( part3, temp );
 		}
 		else
-		machineCode = MOVREG;           //put the command MOVREG into the machine code
-		machineCode = machineCode | whichOperand( part2 ) << 3;     // bitshifts 3 to the left
-		operand3 = whichOperand( part3 );
-		machineCode = machineCode | operand3;                       //put the second operand 
-		//assign the machine code to memory
-		memory[ address ] = machineCode;
-		address++;
+		{
+			machineCode = MOVREG;           //put the command MOVREG into the machine code
+			machineCode = machineCode | whichOperand( part2 ) << 3;     // bitshifts 3 to the left
+			operand3 = whichOperand( part3 );
+			machineCode = machineCode | operand3;                       //put the second operand 
+			//assign the machine code to memory
+			memory[ address ] = machineCode;
+			address++;
+		}
 	}
 	else if ( part1[ 0 ] == 'a' )     //add into a register
 	{
@@ -233,26 +276,6 @@ void convertToMachineCode( FILE* fin )
 			memory[ address ] = convertToNumber( part3, 0 );
 			address++;
 		}
-	}
-	else if ( part1[ 0 ] == 'j' )
-	{
-		if ( strcmp( part1, "jmp" ) == 0 )
-			memory[ address++ ] = JMP;
-		else if ( strcmp( part1, "je" ) == 0 )
-			memory[ address++ ] = JE;
-		else if ( strcmp( part1, "ja" ) == 0 )
-			memory[ address++ ] = JA;
-		else if ( strcmp( part1, "jb" ) == 0 )
-			memory[ address++ ] = JB;
-		else if ( strcmp( part1, "jne" ) == 0 )
-			memory[ address++ ] = JNE;
-		else if ( strcmp( part1, "jae" ) == 0 )
-			memory[ address++ ] = JAE;
-		else if ( strcmp( part1, "jbe" ) == 0 )
-			memory[ address++ ] = JBE;
-
-		// next word = address to jump to
-		memory[ address++ ] = convertToNumber( part2, 0 );
 	}
 
 	//output memory, for debugging, comment out when you don't need it. could use printMemoryDumpHex
