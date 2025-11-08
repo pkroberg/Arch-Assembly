@@ -224,7 +224,8 @@ void convertToMachineCode( FILE* fin )
 		}
 
 		// next word = address to jump to
-		memory[ address++ ] = convertToNumber( part2, 0 );
+		memory[ address ] = convertToNumber( part2, 0 );
+		address++;
 	}
 	else if ( part1[ 0 ] == 'm' )       //move into a register
 	{
@@ -314,10 +315,10 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 	}
 	else
 	{
-		// skip the space
+		     // skip the space
 		index++;
 
-		// moves the second set of characters from line into part2
+		     // moves the second set of characters from line into part2
 		index2 = 0;
 		while ( line[ index ] != ' ' && line[ index ] != '\0' && line[ index ] != '\n' )
 		{
@@ -327,15 +328,15 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 
 		if ( line[ index ] == '\0' )
 		{
-			// nothing left after part2
-			strcpy( part3, "" );
+			    // nothing left after part2
+			part3[ 0 ] = '\0';
 		}
 		else
 		{
-			// skip the space
+			     // skip the space
 			index++;
 
-			// moves the third set of characters from line into part3
+			     // moves the third set of characters from line into part3
 			index2 = 0;
 			while ( line[ index ] != '\0' && line[ index ] != '\n' )
 			{
@@ -344,7 +345,7 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 			part3[ index2 ] = '\0';
 		}
 	}
-	//for debugging, comment out when you don't need it
+	     //for debugging, comment out when you don't need it
 	printf( "\nCommand = %s %s %s", part1, part2, part3 );
 }
 
@@ -352,6 +353,7 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 Executes the machine code that is in memory, the virtual machine
 add parameters and return value
 parameters: none
+return value: none
 -----------------------------------------------------------*/
 void runMachineCode()
 {
@@ -384,6 +386,9 @@ void runMachineCode()
 		if (part3 == PUT)
 		{
 			printf("\t\t AX is %d\n", regis.AX);     //prints the contents of register AX
+			newAddr = memory[ address ];     //get the address from the next memory location
+			address++;
+			memory[ newAddr ] = value1;      //put the value into the memory location specified
 		}
 		if (part1 == MOVMEM)
 		{
