@@ -27,7 +27,7 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part2movPO.asm";
+char ASM_FILE_NAME[ ] = "part7loopPO.asm";
 
 #define MAX 150			  // strlen of simulators memory can be changed
 #define COL 7			     // number of columns for output
