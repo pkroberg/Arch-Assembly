@@ -1,6 +1,6 @@
 // name: Parker Oberg
 // Assembler
-// date: 10/24/2025
+// date: 11/7/2025
 // 
 // i/o files: 
 // 
@@ -29,9 +29,9 @@
 
 char ASM_FILE_NAME[ ] = "part7sumLoopPO.asm";
 
-#define MAX 150			 // strlen of simulators memory can be changed
-#define COL 7			    // number of columns for output
-#define LINE_SIZE 20	    // For c-strings
+#define MAX 150			  // strlen of simulators memory can be changed
+#define COL 7			     // number of columns for output
+#define LINE_SIZE 100     // For c-strings
 
 //OPERAND TYPES, REGISTERS AND OTHER
 #define AXREG 0
@@ -151,7 +151,7 @@ void convertToMachineCode( FILE* fin )
 
 	fgets( line, LINE_SIZE, fin );     // Takes one line from the asm file
 
-	//skip blanks and numbers
+	     //skip blanks and numbers
 	if ( line[ 0 ] == '\n' )
 	{
 		address++;
@@ -159,7 +159,7 @@ void convertToMachineCode( FILE* fin )
 	}
 	if ( isdigit( line[ 0 ] ) )
 	{
-		//convert to number and put in memory
+		  //convert to number and put in memory
 		memory[ address ] = convertToNumber( line, 0 );
 		address++;
 		return;
@@ -172,12 +172,67 @@ void convertToMachineCode( FILE* fin )
 	{
 		memory[ address ] = HALT;
 		address++;
+		return;
+	}
+	else if ( part1[ 0 ] == 'p' )       //put
+	{
+		memory[ address ] = PUT; 
+		address++;
+		return;
+	}
+	if ( part1[ 0 ] == 'g' )
+	{
+		memory[ address ] = GET;         //get
+		address++;
+		return;
+	}
+	else if ( part1[ 0 ] == 'j' )
+	{
+		if ( strcmp( part1, "jmp" ) == 0 )
+		{
+			memory[ address ] = JMP;
+			address++;
+		}
+		else if ( strcmp( part1, "je" ) == 0 )
+		{
+			memory[ address ] = JE;
+			address++;
+		}
+		else if ( strcmp( part1, "ja" ) == 0 )
+		{
+			memory[ address ] = JA;
+			address++;
+		}
+		else if ( strcmp( part1, "jb" ) == 0 )
+		{
+			memory[ address ] = JB;
+			address++;
+		}
+		else if ( strcmp( part1, "jne" ) == 0 )
+		{
+			memory[ address ] = JNE;
+			address++;
+		}
+		else if ( strcmp( part1, "jae" ) == 0 )
+		{
+			memory[ address ] = JAE;
+			address++;
+		}
+		else if ( strcmp( part1, "jbe" ) == 0 )
+		{
+			memory[ address ] = JBE;
+			address++;
+		}
+
+		// next word = address to jump to
+		memory[ address ] = convertToNumber( part2, 0 );
+		address++;
 	}
 	else if ( part1[ 0 ] == 'm' )       //move into a register
 	{
 		if ( part2[ 0 ] == '[' )         //if moving from memory
 		{
-			machineCode = MOVMEM;         //put the command MOVMEM into the first
+			machineCode = MOVMEM;         //put the command MOVMEM into the machine code
 			//swap part2 and part3
 			char temp[ LINE_SIZE ];
 			strcpy( temp, part2 );
@@ -185,26 +240,23 @@ void convertToMachineCode( FILE* fin )
 			strcpy( part3, temp );
 		}
 		else
-		machineCode = MOVREG;           //put the command MOVREG into the first
-		machineCode = machineCode | whichOperand( part2 ) << 3;     // bitshifts 3 to the left
-		operand3 = whichOperand( part3 );
-		machineCode = machineCode | operand3;                       //put the second operand 
-		//assign the machine code to memory
-		memory[ address ] = machineCode;
-		address++;
+		{
+			machineCode = MOVREG;           //put the command MOVREG into the machine code
+			machineCode = machineCode | whichOperand( part2 ) << 3;     // bitshifts 3 to the left
+			operand3 = whichOperand( part3 );
+			machineCode = machineCode | operand3;                       //put the second operand 
+			//assign the machine code to memory
+			memory[ address ] = machineCode;
+			address++;
+		}
 	}
 	else if ( part1[ 0 ] == 'a' )     //add into a register
 	{
-		machineCode = ADD;             //put the command ADD into the first
+		machineCode = ADD;             //put the command ADD into the machine code
 		machineCode = machineCode | whichOperand( part2 ) << 3;    
 		operand3 = whichOperand( part3 );
 		machineCode = machineCode | operand3;             
 		memory[ address ] = machineCode;
-		address++;
-	}
-	else if ( part1[ 0 ] == 'p' )     //put the command PUT into memory
-	{
-		memory[ address ] = PUT;       //put the command PUT into the first
 		address++;
 	}
 	if ( operand3 == CONSTANT || operand3 == ADDRESS )
@@ -214,7 +266,7 @@ void convertToMachineCode( FILE* fin )
 	}
 	else if ( part1[ 0 ] == 'c' )
 	{
-		machineCode = CMP;             //put the command CMP into the first
+		machineCode = CMP;             //put the command CMP into the machine code
 		machineCode = machineCode | whichOperand( part2 ) << 3;
 		operand3 = whichOperand( part3 );
 		machineCode = machineCode | operand3; 
@@ -226,31 +278,6 @@ void convertToMachineCode( FILE* fin )
 			memory[ address ] = convertToNumber( part3, 0 );
 			address++;
 		}
-	}
-	if ( part1[ 0 ] == 'g' )   
-	{
-		memory[ address ] = GET;      //put the command GET into the first
-		address++;
-	}
-	else if ( part1[ 0 ] == 'j' )
-	{
-		if ( strcmp( part1, "jmp" ) == 0 )
-			memory[ address++ ] = JMP;
-		else if ( strcmp( part1, "je" ) == 0 )
-			memory[ address++ ] = JE;
-		else if ( strcmp( part1, "ja" ) == 0 )
-			memory[ address++ ] = JA;
-		else if ( strcmp( part1, "jb" ) == 0 )
-			memory[ address++ ] = JB;
-		else if ( strcmp( part1, "jne" ) == 0 )
-			memory[ address++ ] = JNE;
-		else if ( strcmp( part1, "jae" ) == 0 )
-			memory[ address++ ] = JAE;
-		else if ( strcmp( part1, "jbe" ) == 0 )
-			memory[ address++ ] = JBE;
-
-		// next word = address to jump to
-		memory[ address++ ] = convertToNumber( part2, 0 );
 	}
 
 	//output memory, for debugging, comment out when you don't need it. could use printMemoryDumpHex
@@ -289,10 +316,10 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 	}
 	else
 	{
-		// skip the space
+		     // skip the space
 		index++;
 
-		// moves the second set of characters from line into part2
+		     // moves the second set of characters from line into part2
 		index2 = 0;
 		while ( line[ index ] != ' ' && line[ index ] != '\0' && line[ index ] != '\n' )
 		{
@@ -302,15 +329,15 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 
 		if ( line[ index ] == '\0' )
 		{
-			// nothing left after part2
-			strcpy( part3, "" );
+			    // nothing left after part2
+			part3[ 0 ] = '\0';
 		}
 		else
 		{
-			// skip the space
+			     // skip the space
 			index++;
 
-			// moves the third set of characters from line into part3
+			     // moves the third set of characters from line into part3
 			index2 = 0;
 			while ( line[ index ] != '\0' && line[ index ] != '\n' )
 			{
@@ -319,7 +346,7 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 			part3[ index2 ] = '\0';
 		}
 	}
-	//for debugging, comment out when you don't need it
+	     //for debugging, comment out when you don't need it
 	printf( "\nCommand = %s %s %s", part1, part2, part3 );
 }
 
@@ -327,6 +354,7 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 Executes the machine code that is in memory, the virtual machine
 add parameters and return value
 parameters: none
+return value: none
 -----------------------------------------------------------*/
 void runMachineCode()
 {
@@ -359,6 +387,9 @@ void runMachineCode()
 		if (part3 == PUT)
 		{
 			printf("\t\t AX is %d\n", regis.AX);     //prints the contents of register AX
+			newAddr = memory[ address ];     //get the address from the next memory location
+			address++;
+			memory[ newAddr ] = value1;      //put the value into the memory location specified
 		}
 		if (part1 == MOVMEM)
 		{
