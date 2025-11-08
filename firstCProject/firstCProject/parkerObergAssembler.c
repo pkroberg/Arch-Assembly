@@ -1,6 +1,6 @@
 // name: Parker Oberg
 // Assembler
-// date: 10/24/2025
+// date: 11/7/2025
 // 
 // i/o files: 
 // 
@@ -28,9 +28,9 @@
 
 char ASM_FILE_NAME[ ] = "part6jumpNotEqualPO.asm";
 
-#define MAX 150			 // strlen of simulators memory can be changed
-#define COL 7			    // number of columns for output
-#define LINE_SIZE 20	    // For c-strings
+#define MAX 150			  // strlen of simulators memory can be changed
+#define COL 7			     // number of columns for output
+#define LINE_SIZE 100     // For c-strings
 
 //OPERAND TYPES, REGISTERS AND OTHER
 #define AXREG 0
@@ -150,7 +150,7 @@ void convertToMachineCode( FILE* fin )
 
 	fgets( line, LINE_SIZE, fin );     // Takes one line from the asm file
 
-	//skip blanks and numbers
+	     //skip blanks and numbers
 	if ( line[ 0 ] == '\n' )
 	{
 		address++;
@@ -158,7 +158,7 @@ void convertToMachineCode( FILE* fin )
 	}
 	if ( isdigit( line[ 0 ] ) )
 	{
-		//convert to number and put in memory
+		  //convert to number and put in memory
 		memory[ address ] = convertToNumber( line, 0 );
 		address++;
 		return;
@@ -171,12 +171,25 @@ void convertToMachineCode( FILE* fin )
 	{
 		memory[ address ] = HALT;
 		address++;
+		return;
+	}
+	else if ( part1[ 0 ] == 'p' )     //put the command PUT into memory
+	{
+		memory[ address ] = PUT;       //put the command PUT into the machine code
+		address++;
+		return;
+	}
+	if ( part1[ 0 ] == 'g' )
+	{
+		memory[ address ] = GET;      //put the command GET into the machine code
+		address++;
+		return;
 	}
 	else if ( part1[ 0 ] == 'm' )       //move into a register
 	{
 		if ( part2[ 0 ] == '[' )         //if moving from memory
 		{
-			machineCode = MOVMEM;         //put the command MOVMEM into the first
+			machineCode = MOVMEM;         //put the command MOVMEM into the machine code
 			//swap part2 and part3
 			char temp[ LINE_SIZE ];
 			strcpy( temp, part2 );
@@ -184,7 +197,7 @@ void convertToMachineCode( FILE* fin )
 			strcpy( part3, temp );
 		}
 		else
-		machineCode = MOVREG;           //put the command MOVREG into the first
+		machineCode = MOVREG;           //put the command MOVREG into the machine code
 		machineCode = machineCode | whichOperand( part2 ) << 3;     // bitshifts 3 to the left
 		operand3 = whichOperand( part3 );
 		machineCode = machineCode | operand3;                       //put the second operand 
@@ -194,16 +207,11 @@ void convertToMachineCode( FILE* fin )
 	}
 	else if ( part1[ 0 ] == 'a' )     //add into a register
 	{
-		machineCode = ADD;             //put the command ADD into the first
+		machineCode = ADD;             //put the command ADD into the machine code
 		machineCode = machineCode | whichOperand( part2 ) << 3;    
 		operand3 = whichOperand( part3 );
 		machineCode = machineCode | operand3;             
 		memory[ address ] = machineCode;
-		address++;
-	}
-	else if ( part1[ 0 ] == 'p' )     //put the command PUT into memory
-	{
-		memory[ address ] = PUT;       //put the command PUT into the first
 		address++;
 	}
 	if ( operand3 == CONSTANT || operand3 == ADDRESS )
@@ -213,7 +221,7 @@ void convertToMachineCode( FILE* fin )
 	}
 	else if ( part1[ 0 ] == 'c' )
 	{
-		machineCode = CMP;             //put the command CMP into the first
+		machineCode = CMP;             //put the command CMP into the machine code
 		machineCode = machineCode | whichOperand( part2 ) << 3;
 		operand3 = whichOperand( part3 );
 		machineCode = machineCode | operand3; 
@@ -225,11 +233,6 @@ void convertToMachineCode( FILE* fin )
 			memory[ address ] = convertToNumber( part3, 0 );
 			address++;
 		}
-	}
-	if ( part1[ 0 ] == 'g' )   
-	{
-		memory[ address ] = GET;      //put the command GET into the first
-		address++;
 	}
 	else if ( part1[ 0 ] == 'j' )
 	{
