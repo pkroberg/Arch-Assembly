@@ -48,6 +48,12 @@
     <None Include="part6jumpBelowEqualPO.asm">
       <Filter>Source Files</Filter>
     </None>
+    <None Include="part7sumLoopPO.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part8functionPO.asm">
+      <Filter>Source Files</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="parkerObergAssembler.c">

@@ -27,20 +27,24 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part7sumLoopPO.asm";
+char ASM_FILE_NAME[ ] = "part8functionPO.asm";
 
 #define MAX 150			 // strlen of simulators memory can be changed
 #define COL 7			    // number of columns for output
-#define LINE_SIZE 20	    // For c-strings
+#define LINE_SIZE 100	    // For c-strings
 
 //OPERAND TYPES, REGISTERS AND OTHER
 #define AXREG 0
 #define BXREG 1
 #define CXREG 2
 #define DXREG 3
+#define BXADDRESS 4
+#define BXPLUS 5
 #define CONSTANT 7
 
 //commands
+#define FUN 4
+#define RET 3
 #define HALT 5
 #define MOVREG 192
 #define MOVMEM 224
@@ -72,12 +76,14 @@ struct Registers
 	int CX;
 	int DX;
 	int flag;
+	int SP;         //stack pointer
 }regis;
 
 //GLOBAL VARIABLES
 typedef short int Memory;       //sets the type of memory to short int 
 Memory memory[MAX] = { 0 };     //global variable the memory of the virtual machine
 Memory address;                 //global variable the current address in the virtual machine
+#define STACK_BASE 70			  //stack base address
 
 //function prototypes
 void runMachineCode( );	                                                            // Executes the machine code
@@ -99,6 +105,7 @@ int main( )
 	//printMemoryDump( );     //displays the starting memory, remove once code works
 	assembler( );
 	printf( "\n" );           //adds space for halt at top of memory
+	//stack_init( );            //initialize the stack pointer
 	runMachineCode( );
 
 	printMemoryDump( );       //displays memory with final values
@@ -168,6 +175,96 @@ void convertToMachineCode( FILE* fin )
 	changeToLowerCase( line );
 
 	splitCommand( line, part1, part2, part3 );
+
+
+	// read lines and send to memory
+	if ( strcmp( part1, "fun" ) == 0 )
+	{
+		memory[ address++ ] = FUN;
+		// read function address
+		if ( fgets( line, LINE_SIZE, fin ) )
+		{
+			changeToLowerCase( line );
+			// if direct numeric or [###] keep it as numeric/address value
+			int start = 0;
+			while ( line[ start ] == ' ' || line[ start ] == '\t' ) start++;
+			if ( line[ start ] == '[' )
+			{
+				// parse [###] -> number inside
+				memory[ address++ ] = convertToNumber( line, start + 1 );
+			}
+			else
+			{
+				memory[ address++ ] = convertToNumber( line, start );
+			}
+		}
+		else
+		{
+			memory[ address++ ] = 0;
+		}
+		// read number of parameters
+		if ( fgets( line, LINE_SIZE, fin ) )
+		{
+			memory[ address++ ] = convertToNumber( line, 0 );
+		}
+		else
+		{
+			memory[ address++ ] = 0;
+		}
+		// read parameter lines count = memory[address-1]
+		int numParams = memory[ address - 1 ];
+		for ( int p = 0; p < numParams; p++ )
+		{
+			if ( fgets( line, LINE_SIZE, fin ) )
+			{
+				// params can be constants or addresses or [###]
+				int start = 0;
+				while ( line[ start ] == ' ' || line[ start ] == '\t' ) start++;
+				if ( line[ start ] == '[' )
+				{
+					memory[ address++ ] = convertToNumber( line, start + 1 );
+				}
+				else
+				{
+					memory[ address++ ] = convertToNumber( line, start );
+				}
+			}
+			else
+			{
+				memory[ address++ ] = 0;
+			}
+		}
+		// read an empty line for return value placeholder (if present)
+		if ( fgets( line, LINE_SIZE, fin ) )
+		{
+			// if blank or newline, write 0
+			int start = 0;
+			while ( line[ start ] == ' ' || line[ start ] == '\t' ) start++;
+			if ( line[ start ] == '\n' || line[ start ] == '\0' )
+			{
+				memory[ address++ ] = 0;
+			}
+			else
+			{
+				// otherwise convert whatever's there
+				memory[ address++ ] = convertToNumber( line, start );
+			}
+		}
+		else
+		{
+			memory[ address++ ] = 0;
+		}
+
+		return;
+	}
+
+	// handle ret directive: single-word opcode
+	if ( part1[ 0 ] == 'r' && strcmp( part1, "ret" ) == 0 )
+	{
+		memory[ address++ ] = RET;
+		return;
+	}
+
 	if ( part1[ 0 ] == 'h' )            //halt
 	{
 		memory[ address ] = HALT;
@@ -345,6 +442,25 @@ void runMachineCode()
 		part1 = fullCommand & mask1;
 		part2 = (fullCommand & mask2) >> 3;
 		part3 = fullCommand & mask3;
+		if ( fullCommand == FUN )
+		{
+			// read function address
+			int funcAddr = memory[ address++ ];
+			int numParams = memory[ address++ ];
+			for ( int p = 0; p < numParams; p++ ) address++;
+			// ret placeholder
+			address++;
+			fullCommand = memory[ address++ ];
+			continue;
+		}
+		if ( fullCommand == RET )
+		{
+			// On RET we expect the return address to be on stack (top). Pop and jump.
+			int retaddr = stack_pop_int( );
+			address = retaddr;
+			fullCommand = memory[ address++ ];
+			continue;
+		}
 		if (part1 == MOVREG)
 		{
 			value1 = getValue( part3 );     //get the value from part3, looks at operand, returns value
@@ -656,6 +772,38 @@ Memory getValue(Memory operand)
 	}
 }
 
+/**************** stack helpers ****************/
+void stack_init( )
+{
+	// Let's initialize SP to STACK_BASE (we'll push and decrement SP to grow downward)
+	regis.SP = STACK_BASE;
+}
+
+void stack_push_int( int v )
+{
+	// grow downward
+	regis.SP--;
+	if ( regis.SP < 0 )
+	{
+		printf( "STACK OVERFLOW\n" );
+		regis.SP = 0;
+	}
+	memory[ regis.SP ] = v;
+}
+
+int stack_pop_int( )
+{
+	if ( regis.SP >= STACK_BASE )
+	{
+		printf( "STACK UNDERFLOW\n" );
+		return 0;
+	}
+	int v = memory[ regis.SP ];
+	regis.SP++;
+	return v;
+}
+
 /*********************   Problems   ********************
 /* - whichOperand function definition not being found even though it is defined below -> still runs fine
+*  - stack_init( ) function breaking program
 ----------------------------------------------------------------*/
