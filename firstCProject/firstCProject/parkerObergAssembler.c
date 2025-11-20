@@ -16,6 +16,7 @@
 //		part6jumpEqualPO.asm
 //		part6jumpNotEqualPO.asm
 //		part7sumLoopPO.asm
+//		part8functionPO.asm
 // 
 // description: Program that simulates an assembler in C
 
@@ -27,7 +28,7 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part8functionPO.asm";
+char ASM_FILE_NAME[ ] = "part6jumpAboveEqualPO.asm";
 
 #define MAX 150			 // strlen of simulators memory can be changed
 #define COL 7			    // number of columns for output
@@ -40,6 +41,7 @@ char ASM_FILE_NAME[ ] = "part8functionPO.asm";
 #define DXREG 3
 #define BXADDRESS 4
 #define BXPLUS 5
+#define ADDRESS 6
 #define CONSTANT 7
 
 //commands
@@ -48,7 +50,6 @@ char ASM_FILE_NAME[ ] = "part8functionPO.asm";
 #define HALT 5
 #define MOVREG 192
 #define MOVMEM 224
-#define ADDRESS 4
 #define ADD 160
 #define PUT 7
 #define CMP 96
@@ -512,30 +513,61 @@ void runMachineCode()
 		switch ( fullCommand )
 		{
 			case JMP:
+			{
+				Memory target = memory[ address++ ];
+				address = target;                 // unconditional jump
+				break;
+			}
+
 			case JE:
+			{
+				Memory target = memory[ address++ ];
+				if ( regis.flag == 0 )              // jump only on equal
+					address = target;
+				break;
+			}
+
 			case JA:
+			{
+				Memory target = memory[ address++ ];
+				if ( regis.flag > 0 )               // jump if greater
+					address = target;
+				break;
+			}
+
 			case JB:
+			{
+				Memory target = memory[ address++ ];
+				if ( regis.flag < 0 )               // jump if below
+					address = target;
+				break;
+			}
+
 			case JNE:
+			{
+				Memory target = memory[ address++ ];
+				if ( regis.flag != 0 )              // jump if not equal
+					address = target;
+				break;
+			}
+
 			case JAE:
+			{
+				Memory target = memory[ address++ ];
+				if ( regis.flag >= 0 )              // jump if above or equal
+					address = target;
+				break;
+			}
+
 			case JBE:
 			{
 				Memory target = memory[ address++ ];
-				int shouldJump = 0;
-				switch ( fullCommand )
-				{
-					case JMP: shouldJump = 1; break;
-					case JE: shouldJump = ( regis.flag == 0 ); break;
-					case JA: shouldJump = ( regis.flag > 0 ); break;
-					case JB: shouldJump = ( regis.flag < 0 ); break;
-					case JNE: shouldJump = ( regis.flag != 0 ); break;
-					case JAE: shouldJump = ( regis.flag >= 0 ); break;
-					case JBE: shouldJump = ( regis.flag <= 0 ); break;
-				}
-				if ( shouldJump )
+				if ( regis.flag <= 0 )              // jump if below or equal
 					address = target;
 				break;
 			}
 		}
+
 
 
 		//if address is larger than some number, pause and print memory dump (infinite loop handling)
