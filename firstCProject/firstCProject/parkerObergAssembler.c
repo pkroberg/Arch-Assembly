@@ -28,10 +28,10 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part6jumpAboveEqualPO.asm";
+char ASM_FILE_NAME[ ] = "part8functionPO.asm";
 
-#define MAX 150			 // strlen of simulators memory can be changed
-#define COL 7			    // number of columns for output
+#define MAX 400			    // strlen of simulators memory can be changed
+#define COL 7			       // number of columns for output
 #define LINE_SIZE 100	    // For c-strings
 
 //OPERAND TYPES, REGISTERS AND OTHER
@@ -39,7 +39,7 @@ char ASM_FILE_NAME[ ] = "part6jumpAboveEqualPO.asm";
 #define BXREG 1
 #define CXREG 2
 #define DXREG 3
-#define BXADDRESS 4
+#define BXADDR 4
 #define BXPLUS 5
 #define ADDRESS 6
 #define CONSTANT 7
@@ -172,99 +172,43 @@ void convertToMachineCode( FILE* fin )
 		address++;
 		return;
 	}
+	else if ( line[ 0 ] == 'f' )      //function
+	{
+		splitFunction( line );
+		address++;
+		return;
+	}
+	else if ( line[ 0 ] == 'r' )      //return
+	{
+		machineCode = RET;
+		memory[ address ] = machineCode;
+		address++;
+		return;
+	}
+	if ( isThreePart == TRUE )
+	{
+		operand3 = whichOperand( part3 );
+		machineCode = machineCode | whichOperand( part2 ) << 3;      // bitshifts 3 to the left
+		machineCode = machineCode | operand3;                       //put the second operand 
+		memory[ address ] = machineCode;                           //assign the machine code to memory
+		address++;
+		if ( operand3 == CONSTANT || operand3 == ADDRESS )       // encodes constant or address value into memory
+		{
+			memory[ address ] = convertToNumber( part3, 0 );
+			address++;
+		}
+		else if ( operand3 == BXPLUS )
+		{
+			memory[ address ] = convertToNumber( part3, 4 );       // bypasses "[BX+", encoding the offset with minimal code
+			address++;
+		}
+		isThreePart = FALSE;
+	}
 
 	changeToLowerCase( line );
 
 	splitCommand( line, part1, part2, part3 );
 
-
-	// read lines and send to memory
-	if ( strcmp( part1, "fun" ) == 0 )
-	{
-		memory[ address++ ] = FUN;
-		// read function address
-		if ( fgets( line, LINE_SIZE, fin ) )
-		{
-			changeToLowerCase( line );
-			// if direct numeric or [###] keep it as numeric/address value
-			int start = 0;
-			while ( line[ start ] == ' ' || line[ start ] == '\t' ) start++;
-			if ( line[ start ] == '[' )
-			{
-				// parse [###] -> number inside
-				memory[ address++ ] = convertToNumber( line, start + 1 );
-			}
-			else
-			{
-				memory[ address++ ] = convertToNumber( line, start );
-			}
-		}
-		else
-		{
-			memory[ address++ ] = 0;
-		}
-		// read number of parameters
-		if ( fgets( line, LINE_SIZE, fin ) )
-		{
-			memory[ address++ ] = convertToNumber( line, 0 );
-		}
-		else
-		{
-			memory[ address++ ] = 0;
-		}
-		// read parameter lines count = memory[address-1]
-		int numParams = memory[ address - 1 ];
-		for ( int p = 0; p < numParams; p++ )
-		{
-			if ( fgets( line, LINE_SIZE, fin ) )
-			{
-				// params can be constants or addresses or [###]
-				int start = 0;
-				while ( line[ start ] == ' ' || line[ start ] == '\t' ) start++;
-				if ( line[ start ] == '[' )
-				{
-					memory[ address++ ] = convertToNumber( line, start + 1 );
-				}
-				else
-				{
-					memory[ address++ ] = convertToNumber( line, start );
-				}
-			}
-			else
-			{
-				memory[ address++ ] = 0;
-			}
-		}
-		// read an empty line for return value placeholder (if present)
-		if ( fgets( line, LINE_SIZE, fin ) )
-		{
-			// if blank or newline, write 0
-			int start = 0;
-			while ( line[ start ] == ' ' || line[ start ] == '\t' ) start++;
-			if ( line[ start ] == '\n' || line[ start ] == '\0' )
-			{
-				memory[ address++ ] = 0;
-			}
-			else
-			{
-				// otherwise convert whatever's there
-				memory[ address++ ] = convertToNumber( line, start );
-			}
-		}
-		else
-		{
-			memory[ address++ ] = 0;
-		}
-
-		return;
-	}
-
-	// handle ret directive: single-word opcode
-	if ( part1[ 0 ] == 'r' && strcmp( part1, "ret" ) == 0 )
-	{
-		memory[ address++ ] = RET;
-		return;
-	}
 
 	if ( part1[ 0 ] == 'h' )            //halt
 	{
@@ -443,25 +387,7 @@ void runMachineCode()
 		part1 = fullCommand & mask1;
 		part2 = (fullCommand & mask2) >> 3;
 		part3 = fullCommand & mask3;
-		if ( fullCommand == FUN )
-		{
-			// read function address
-			int funcAddr = memory[ address++ ];
-			int numParams = memory[ address++ ];
-			for ( int p = 0; p < numParams; p++ ) address++;
-			// ret placeholder
-			address++;
-			fullCommand = memory[ address++ ];
-			continue;
-		}
-		if ( fullCommand == RET )
-		{
-			// On RET we expect the return address to be on stack (top). Pop and jump.
-			int retaddr = stack_pop_int( );
-			address = retaddr;
-			fullCommand = memory[ address++ ];
-			continue;
-		}
+
 		if (part1 == MOVREG)
 		{
 			value1 = getValue( part3 );     //get the value from part3, looks at operand, returns value
@@ -509,13 +435,40 @@ void runMachineCode()
 			//store input in AX register
 			regis.AX = inputValue;
 		}
+		else if ( fullCommand == RET )
+		{
+			int returnValue = regis.AX;       // stores return value of the function (always AX, ignore if fx does not return a value)
+			regis.flag = pop( );              // pop off stack in reverse order
+			regis.DX = pop( );                // restores values
+			regis.CX = pop( );
+			regis.BX = pop( );
+			regis.AX = pop( );
+			int returnAddress = pop( );
+			memory[ returnAddress - 1 ] = returnValue;
+			address = returnAddress;
+		}
+		else if ( fullCommand == FUN )
+		{
+			int functionStartAddress = memory[ address ];       // pulls [location], numParameters, and returnAddress
+			int numParametersAddress = address + 1;
+			int numParameters = memory[ numParametersAddress ];
+			int returnAddress = address + numParameters + 3;
+			push( returnAddress );                              // put flag, regs, returnAddress on stack
+			push( regis.AX );
+			push( regis.BX );
+			push( regis.CX );
+			push( regis.DX );
+			push( regis.flag );
+			memory[ functionStartAddress - 1 ] = numParametersAddress;       // sets address of numParameters above function
+			address = functionStartAddress;                                 // moves to the function in memory
+		}
 		//jump commands
 		switch ( fullCommand )
 		{
 			case JMP:
 			{
 				Memory target = memory[ address++ ];
-				address = target;                 // unconditional jump
+				address = target;                   // unconditional jump
 				break;
 			}
 
