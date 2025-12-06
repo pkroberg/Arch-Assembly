@@ -38,17 +38,22 @@ char ASM_FILE_NAME[ ] = "part7sumLoopPO.asm";
 #define BXREG 1
 #define CXREG 2
 #define DXREG 3
+#define BXADDR 4
+#define BXPLUS 5
+#define ADDRESS 6
 #define CONSTANT 7
 
 //commands
+#define RET 3
+#define FUN 4
 #define HALT 5
 #define MOVREG 192
 #define MOVMEM 224
-#define ADDRESS 4
 #define ADD 160
 #define PUT 7
 #define CMP 96
 #define GET 6
+
 //jump commands
 #define JE 8       //jump if equal
 #define JNE 9      //jump if not equal
