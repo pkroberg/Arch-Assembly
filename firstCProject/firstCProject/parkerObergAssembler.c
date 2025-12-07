@@ -371,7 +371,7 @@ void runMachineCode()
 			newAddr = memory[ address ];     //get the address from the next memory location
 			address++;
 			memory[ newAddr ] = value1;      //put the value into the memory location specified
-		}
+			}
 		if (part1 == CMP)
 		{
 			value1 = getValue(part2);        //get the value from part2, looks at operand, returns value
@@ -615,13 +615,21 @@ void changeToLowerCase( char line[ ] )
 void putValue(int operand, int value)
 {
 	if (operand == AXREG)
+	{
 		regis.AX = value;
+	}
 	else if (operand == BXREG)
+	{
 		regis.BX = value;
+	}
 	else if (operand == CXREG)
+	{
 		regis.CX = value;
+	}
 	else if (operand == DXREG)
+	{
 		regis.DX = value;
+	}
 	else if (operand == ADDRESS)
 		memory[address] = value;     //if the operand is an address, put the value in the current memory location
 }
