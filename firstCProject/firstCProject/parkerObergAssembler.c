@@ -16,6 +16,7 @@
 //		part6jumpEqualPO.asm
 //		part6jumpNotEqualPO.asm
 //		part7sumLoopPO.asm
+//    part8functionPO.asm
 // 
 // description: Program that simulates an assembler in C
 
@@ -27,11 +28,11 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part7sumLoopPO.asm";
+char ASM_FILE_NAME[ ] = "part8functionPO.asm";
 
-#define MAX 150			 // strlen of simulators memory can be changed
+#define MAX 400			 // strlen of simulators memory can be changed
 #define COL 7			    // number of columns for output
-#define LINE_SIZE 20	    // For c-strings
+#define LINE_SIZE 100	    // For c-strings
 
 //OPERAND TYPES, REGISTERS AND OTHER
 #define AXREG 0
@@ -47,13 +48,8 @@ char ASM_FILE_NAME[ ] = "part7sumLoopPO.asm";
 #define RET 3
 #define FUN 4
 #define HALT 5
-#define MOVREG 192
-#define MOVMEM 224
-#define ADD 160
-#define PUT 7
-#define CMP 96
 #define GET 6
-
+#define PUT 7
 //jump commands
 #define JE 8       //jump if equal
 #define JNE 9      //jump if not equal
@@ -62,6 +58,11 @@ char ASM_FILE_NAME[ ] = "part7sumLoopPO.asm";
 #define JA 12      //jump if above
 #define JAE 13     //jump if above or equal
 #define JMP 14     //unconditional jump
+#define CMP 96
+#define SUB 128
+#define ADD 160
+#define MOVREG 192
+#define MOVMEM 224
 
 //boolean
 #define TRUE 1
@@ -77,6 +78,7 @@ struct Registers
 	int CX;
 	int DX;
 	int flag;
+	int stackPointer;
 }regis;
 
 //GLOBAL VARIABLES
@@ -137,6 +139,82 @@ void assembler( )
 	}
 }
 
+/*********************   splitFunction   ********************
+Splits function into its parts
+*parameters:
+* line - the line of asm to split (similar to splitCommand)
+* return value: n/a
+----------------------------------------------------------------*/
+void splitFunction( char line[ LINE_SIZE ] )
+{
+	Memory machineCode = 0;                 // initialize needed variables and counters
+	int counter = 0;
+	int index = 0;
+	machineCode = FUN;                  // encode FUNCTION command
+	memory[ address ] = machineCode;
+	address++;
+	machineCode = convertToNumber( line, 4 );         // index 4 will always be the start of the location in memory of the function
+	memory[ address ] = machineCode;
+	address++;
+	index = 4;
+
+	while ( line[ index ] != ' ' )                // skips the [location] token 
+	{
+		index++;
+	}
+	int numParameters = convertToNumber( line, index );      // converts number of parameters
+	machineCode = numParameters;                            // encodes numParameters
+	memory[ address ] = machineCode;
+	address++;
+	index++;
+
+	while ( counter != numParameters )         // begin encoding process of data members of the function
+	{
+		while ( line[ index ] != ' ' && line[ index ] != '\0' && line[ index ] != '\n' )
+		{
+			index++;
+		}
+		while ( line[ index ] == ' ' )        // skip whitespace
+		{
+			index++;
+		}
+		machineCode = convertToNumber( line, index );     // encode next data member
+		memory[ address ] = machineCode;
+		address++;
+		counter++;
+		while ( line[ index ] != ' ' && line[ index ] != '\0' && line[ index ] != '\n' )
+		{
+			index++;       // skip data member token to continue loop
+		}
+	}
+	return;           // end of function asm line
+}
+
+/*********************   pop   ********************
+Helper function for stack manipulation: removing from stack
+*parameters:
+* n/a
+* return value: int - next value on the stack
+----------------------------------------------------------------*/
+int pop( )
+{
+	regis.stackPointer++;
+	int value = memory[ regis.stackPointer ];
+	return value;
+}
+
+/*********************   push   ********************
+Helper function for stack manipulation: adding to stack
+*parameters:
+* int - value to put on the stack
+* return value: n/a
+----------------------------------------------------------------*/
+void push( int value )
+{
+	memory[ regis.stackPointer ] = value;
+	regis.stackPointer--;
+}
+
 /********************   convertToMachineCode   ***********************
 Converts a single line of ASM to machine code
 parameters:
@@ -177,6 +255,19 @@ void convertToMachineCode( FILE* fin )
 	{
 		memory[ address ] = HALT;
 		address++;
+	}
+	else if ( line[ 0 ] == 'f' )
+	{
+		splitFunction( line );
+		address++;
+		return;
+	}
+	else if ( line[ 0 ] == 'r' )
+	{
+		machineCode = RET;
+		memory[ address ] = machineCode;
+		address++;
+		return;
 	}
 	else if ( part1[ 0 ] == 'm' )       //move into a register
 	{
@@ -397,6 +488,33 @@ void runMachineCode()
 			//store input in AX register
 			regis.AX = inputValue;
 		}
+		else if ( fullCommand == RET )
+		{
+			int returnValue = regis.AX;       // stores return value of the function (always AX, ignore if fx does not return a value)
+			regis.flag = pop( );             // pop off stack in reverse order
+			regis.DX = pop( );              // restores values
+			regis.CX = pop( );
+			regis.BX = pop( );
+			regis.AX = pop( );
+			int returnAddress = pop( );
+			memory[ returnAddress - 1 ] = returnValue;
+			address = returnAddress;
+		}
+		else if ( fullCommand == FUN )
+		{
+			int functionStartAddress = memory[ address ];       // pulls [location], numParameters, and returnAddress
+			int numParametersAddress = address + 1;
+			int numParameters = memory[ numParametersAddress ];
+			int returnAddress = address + numParameters + 3;
+			push( returnAddress );     // put flag, regs, returnAddress on stack
+			push( regis.AX );
+			push( regis.BX );
+			push( regis.CX );
+			push( regis.DX );
+			push( regis.flag );
+			memory[ functionStartAddress - 1 ] = numParametersAddress;       // sets address of numParameters above function
+			address = functionStartAddress;                                 // moves to the function in memory
+		}
 		//jump commands
 		switch ( fullCommand )
 		{
@@ -521,9 +639,10 @@ void printMemoryDumpHex( )
 * letter - the first letter of the operand, register, number, [
 * return value - the number of the register
 *--------------------------------------------------------------*/
-int whichOperand( char operand[LINE_SIZE] )
+int whichOperand( char operand[ ] )
 {
 	char letter = operand[ 0 ];
+
 	if ( letter == 'a' )
 	{
 		return AXREG;
@@ -540,15 +659,26 @@ int whichOperand( char operand[LINE_SIZE] )
 	{
 		return DXREG;
 	}
-	else if ( isdigit( letter ) )
+	else if ( isdigit( letter ) || letter == '-' )     // '-' for negative constants
 	{
 		return CONSTANT;
 	}
 	else if ( letter == '[' )
 	{
+		if ( operand[ 1 ] == 'b' && operand[ 2 ] == 'x' )                 // check for BXADDR or BXPLUS in the base ADDRESS case
+		{
+			if ( operand[ 3 ] == '+' )
+			{
+				return BXPLUS;
+			}
+			else
+			{
+				return BXADDR;
+			}
+		}
 		return ADDRESS;
 	}
-	return -1;     //something went wrong if -1 is returned
+	return -1;      //something went wrong if -1 is returned
 }
 
 /*********************ConvertToNumber ********************/
@@ -612,26 +742,41 @@ void changeToLowerCase( char line[ ] )
 /* value - the value to be placed
 /* return value: none
 ----------------------------------------------------------------*/
-void putValue(int operand, int value)
+void putValue( int operand, int value )
 {
-	if (operand == AXREG)
+	if ( operand == AXREG )
 	{
 		regis.AX = value;
 	}
-	else if (operand == BXREG)
+	else if ( operand == BXREG )
 	{
 		regis.BX = value;
 	}
-	else if (operand == CXREG)
+	else if ( operand == CXREG )
 	{
 		regis.CX = value;
 	}
-	else if (operand == DXREG)
+	else if ( operand == DXREG )
 	{
 		regis.DX = value;
 	}
-	else if (operand == ADDRESS)
-		memory[address] = value;     //if the operand is an address, put the value in the current memory location
+	else if ( operand == ADDRESS )
+	{
+		int newAddress = 0;
+		newAddress = memory[ address ];
+		address++;
+		memory[ newAddress ] = value;
+	}
+	else if ( operand == BXADDR )
+	{
+		memory[ regis.BX ] = value;
+	}
+	else if ( operand == BXPLUS )
+	{
+		int offset = memory[ address ];
+		address++;
+		memory[ regis.BX + offset ] = value;
+	}
 }
 
 /*********************   getValue   ********************
@@ -640,33 +785,43 @@ void putValue(int operand, int value)
 /* operand - the type of operand, register or constant
 /* return value: the value of the operand
 ----------------------------------------------------------------*/
-Memory getValue(Memory operand)
+Memory getValue( Memory operand )
 {
 	int value;
-	switch (operand)
+	switch ( operand )       //switches to designated operand to retrieve value
 	{
-	case AXREG:
-		return regis.AX;
-		break;
-	case BXREG:
-		return regis.BX;
-		break;
-	case CXREG:
-		return regis.CX;
-		break;
-	case DXREG:
-		return regis.DX;
-		break;
-	case CONSTANT:
-		value = memory[address];
-		address++;
-		return value;
-	case ADDRESS:
-		value = memory[address];     //location where value is stored
-		address++;
-		return memory[value];        //return the value at that location
-
+		case AXREG:
+			return regis.AX;
+			break;
+		case BXREG:
+			return regis.BX;
+			break;
+		case CXREG:
+			return regis.CX;
+			break;
+		case DXREG:
+			return regis.DX;
+			break;
+		case CONSTANT:
+			value = memory[ address ];
+			address++;
+			return value;
+			break;
+		case ADDRESS:       // used for: MOV REG ADDR commands
+			value = memory[ address ];
+			address++;
+			return memory[ value ];
+			break;
+		case BXADDR:
+			return memory[ regis.BX ];
+			break;
+		case BXPLUS:
+			value = memory[ address ];
+			address++;
+			return memory[ regis.BX + value ];
+			break;
 	}
+	return 0;
 }
 
 /*********************   Problems   ********************
