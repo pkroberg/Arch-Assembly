@@ -9,6 +9,7 @@
 //		part3addPO.asm
 //		part4storingValuesPO.asm
 //		part5dataPO.asm
+// 
 //    part6jumpAboveEqualPO.asm
 //		part6jumpAboveEqualFalseCasePO.asm
 //		part6jumpAbovePO.asm
@@ -21,6 +22,7 @@
 //		part6jumpEqualFalseCasePO.asm
 //		part6jumpNotEqualPO.asm
 //		part6jumpNotEqualFalseCasePO.asm
+// 
 //		part7sumLoopPO.asm
 //    part8functionPO.asm
 // 
@@ -34,11 +36,11 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part6jumpBelowEqualFalseCasePO.asm";
+char ASM_FILE_NAME[ ] = "part7sumLoopPO.asm";
 
-#define MAX 100			 // strlen of simulators memory can be changed
-#define COL 7			    // number of columns for output
-#define LINE_SIZE 20	    // For c-strings
+#define MAX 400			    // strlen of simulators memory can be changed
+#define COL 7			       // number of columns for output
+#define LINE_SIZE 100	    // For c-strings
 
 //OPERAND TYPES, REGISTERS AND OTHER
 #define AXREG 0
@@ -152,10 +154,10 @@ Splits function into its parts
 ----------------------------------------------------------------*/
 void splitFunction( char line[ LINE_SIZE ] )
 {
-	Memory machineCode = 0;                 // initialize needed variables and counters
+	Memory machineCode = 0;                           // initialize needed variables and counters
 	int counter = 0;
 	int index = 0;
-	machineCode = FUN;                  // encode FUNCTION command
+	machineCode = FUN;                                // encode FUNCTION command
 	memory[ address ] = machineCode;
 	address++;
 	machineCode = convertToNumber( line, 4 );         // index 4 will always be the start of the location in memory of the function
@@ -163,27 +165,27 @@ void splitFunction( char line[ LINE_SIZE ] )
 	address++;
 	index = 4;
 
-	while ( line[ index ] != ' ' )                // skips the [location] token 
+	while ( line[ index ] != ' ' )                    // skips the [location] token 
 	{
 		index++;
 	}
 	int numParameters = convertToNumber( line, index );      // converts number of parameters
-	machineCode = numParameters;                            // encodes numParameters
+	machineCode = numParameters;                             // encodes numParameters
 	memory[ address ] = machineCode;
 	address++;
 	index++;
 
-	while ( counter != numParameters )         // begin encoding process of data members of the function
+	while ( counter != numParameters )                       // begin encoding process of data members of the function
 	{
 		while ( line[ index ] != ' ' && line[ index ] != '\0' && line[ index ] != '\n' )
 		{
 			index++;
 		}
-		while ( line[ index ] == ' ' )        // skip whitespace
+		while ( line[ index ] == ' ' )                        // skip whitespace
 		{
 			index++;
 		}
-		machineCode = convertToNumber( line, index );     // encode next data member
+		machineCode = convertToNumber( line, index );         // encode next data member
 		memory[ address ] = machineCode;
 		address++;
 		counter++;
@@ -239,7 +241,7 @@ void convertToMachineCode( FILE* fin )
 
 	fgets( line, LINE_SIZE, fin );     // Takes one line from the asm file
 
-	//skip blanks, numbers, and comments
+	    //skip blanks, numbers, and comments
 	if ( line[ 0 ] == '\n' )
 	{
 		address++;
@@ -247,14 +249,14 @@ void convertToMachineCode( FILE* fin )
 	}
 	if ( isdigit( line[ 0 ] ) )
 	{
-		//convert to number and put in memory
+		    //convert to number and put in memory
 		memory[ address ] = convertToNumber( line, 0 );
 		address++;
 		return;
 	}
 	if ( line[ 0 ] == ';' )
 	{
-		//comment line, skip
+		    //comment line, skip
 		return;
 	}
 
@@ -291,7 +293,7 @@ void convertToMachineCode( FILE* fin )
 			strcpy( part3, temp );
 		}
 		else
-		machineCode = MOVREG;           //put the command MOVREG into the first
+		machineCode = MOVREG;            //put the command MOVREG into the first
 		machineCode = machineCode | whichOperand( part2 ) << 3;     // bitshifts 3 to the left
 		operand3 = whichOperand( part3 );
 		machineCode = machineCode | operand3;                       //put the second operand 
@@ -326,7 +328,7 @@ void convertToMachineCode( FILE* fin )
 		machineCode = machineCode | operand3; 
 		memory[ address ] = machineCode;
 		address++;
-		//check if part2 or part3 are constants or addresses
+		    //check if part2 or part3 are constants or addresses
 		if ( operand3 == CONSTANT || operand3 == ADDRESS )
 		{
 			memory[ address ] = convertToNumber( part3, 0 );
@@ -341,21 +343,35 @@ void convertToMachineCode( FILE* fin )
 	else if ( part1[ 0 ] == 'j' )
 	{
 		if ( strcmp( part1, "jmp" ) == 0 )
+		{
 			memory[ address++ ] = JMP;
+		}
 		else if ( strcmp( part1, "je" ) == 0 )
+		{
 			memory[ address++ ] = JE;
+		}
 		else if ( strcmp( part1, "ja" ) == 0 )
+		{
 			memory[ address++ ] = JA;
+		}
 		else if ( strcmp( part1, "jb" ) == 0 )
+		{
 			memory[ address++ ] = JB;
+		}
 		else if ( strcmp( part1, "jne" ) == 0 )
+		{
 			memory[ address++ ] = JNE;
+		}
 		else if ( strcmp( part1, "jae" ) == 0 )
+		{
 			memory[ address++ ] = JAE;
+		}
 		else if ( strcmp( part1, "jbe" ) == 0 )
+		{
 			memory[ address++ ] = JBE;
+		}
 
-		// next word = address to jump to
+		    // next word = address to jump to
 		memory[ address++ ] = convertToNumber( part2, 0 );
 	}
 
@@ -395,10 +411,10 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 	}
 	else
 	{
-		// skip the space
+		    // skip the space
 		index++;
 
-		// moves the second set of characters from line into part2
+		    // moves the second set of characters from line into part2
 		index2 = 0;
 		while ( line[ index ] != ' ' && line[ index ] != '\0' && line[ index ] != '\n' )
 		{
@@ -408,15 +424,15 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 
 		if ( line[ index ] == '\0' )
 		{
-			// nothing left after part2
+			    // nothing left after part2
 			strcpy( part3, "" );
 		}
 		else
 		{
-			// skip the space
+			    // skip the space
 			index++;
 
-			// moves the third set of characters from line into part3
+			    // moves the third set of characters from line into part3
 			index2 = 0;
 			while ( line[ index ] != '\0' && line[ index ] != '\n' )
 			{
@@ -425,7 +441,7 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 			part3[ index2 ] = '\0';
 		}
 	}
-	//for debugging, comment out when you don't need it
+	    //for debugging, comment out when you don't need it
 	printf( "\nCommand = %s %s %s", part1, part2, part3 );
 }
 
@@ -501,8 +517,8 @@ void runMachineCode()
 		else if ( fullCommand == RET )
 		{
 			int returnValue = regis.AX;       // stores return value of the function (always AX, ignore if fx does not return a value)
-			regis.flag = pop( );             // pop off stack in reverse order
-			regis.DX = pop( );              // restores values
+			regis.flag = pop( );              // pop off stack in reverse order
+			regis.DX = pop( );                // restores values
 			regis.CX = pop( );
 			regis.BX = pop( );
 			regis.AX = pop( );
@@ -516,46 +532,76 @@ void runMachineCode()
 			int numParametersAddress = address + 1;
 			int numParameters = memory[ numParametersAddress ];
 			int returnAddress = address + numParameters + 3;
-			push( returnAddress );     // put flag, regs, returnAddress on stack
+			push( returnAddress );                              // put flag, regs, returnAddress on stack
 			push( regis.AX );
 			push( regis.BX );
 			push( regis.CX );
 			push( regis.DX );
 			push( regis.flag );
 			memory[ functionStartAddress - 1 ] = numParametersAddress;       // sets address of numParameters above function
-			address = functionStartAddress;                                 // moves to the function in memory
+			address = functionStartAddress;                                  // moves to the function in memory
 		}
 		//jump commands
 		switch ( fullCommand )
 		{
 			case JMP:
+			{
+				Memory target = memory[ address++ ];
+				address = target;                   // unconditional jump
+				break;
+			}
+
 			case JE:
+			{
+				Memory target = memory[ address++ ];
+				if ( regis.flag == 0 )              // jump only on equal
+					address = target;
+				break;
+			}
+
 			case JA:
+			{
+				Memory target = memory[ address++ ];
+				if ( regis.flag > 0 )               // jump if greater
+					address = target;
+				break;
+			}
+
 			case JB:
+			{
+				Memory target = memory[ address++ ];
+				if ( regis.flag < 0 )               // jump if below
+					address = target;
+				break;
+			}
+
 			case JNE:
+			{
+				Memory target = memory[ address++ ];
+				if ( regis.flag != 0 )              // jump if not equal
+					address = target;
+				break;
+			}
+
 			case JAE:
+			{
+				Memory target = memory[ address++ ];
+				if ( regis.flag >= 0 )              // jump if above or equal
+					address = target;
+				break;
+			}
+
 			case JBE:
 			{
 				Memory target = memory[ address++ ];
-				int shouldJump = 0;
-				switch ( fullCommand )
-				{
-					case JMP: shouldJump = 1; break;
-					case JE: shouldJump = ( regis.flag == 0 ); break;
-					case JA: shouldJump = ( regis.flag > 0 ); break;
-					case JB: shouldJump = ( regis.flag < 0 ); break;
-					case JNE: shouldJump = ( regis.flag != 0 ); break;
-					case JAE: shouldJump = ( regis.flag >= 0 ); break;
-					case JBE: shouldJump = ( regis.flag <= 0 ); break;
-				}
-				if ( shouldJump )
+				if ( regis.flag <= 0 )              // jump if below or equal
 					address = target;
 				break;
 			}
 		}
 
 
-		//if address is larger than some number, pause and print memory dump (infinite loop handling)
+		    //if address is larger than some number, pause and print memory dump (infinite loop handling)
 		if (address > 500 && address % 10 == 0)
 		{
 			printMemoryDump();
@@ -565,7 +611,7 @@ void runMachineCode()
 
 		fullCommand = memory[address];     //the next command
 		address++;
-		//debugging, comment out when you don't need it
+		    //debugging, comment out when you don't need it
 		printMemoryDump();
 	}
 }
@@ -669,7 +715,7 @@ int whichOperand( char operand[ ] )
 	{
 		return DXREG;
 	}
-	else if ( isdigit( letter ) || letter == '-' )     // '-' for negative constants
+	else if ( isdigit( letter ) || letter == '-' )                       // '-' for negative constants
 	{
 		return CONSTANT;
 	}
@@ -817,7 +863,7 @@ Memory getValue( Memory operand )
 			address++;
 			return value;
 			break;
-		case ADDRESS:       // used for: MOV REG ADDR commands
+		case ADDRESS:         // used for: MOV REG ADDR commands
 			value = memory[ address ];
 			address++;
 			return memory[ value ];
@@ -835,5 +881,5 @@ Memory getValue( Memory operand )
 }
 
 /*********************   Problems   ********************
-/* 
+/* part 8 jumps to function fine, but funcion gets stuck getting input from user
 ----------------------------------------------------------------*/

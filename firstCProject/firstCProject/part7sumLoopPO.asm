@@ -1,7 +1,7 @@
 mov bx 0
 mov cx 0
 
-get
+get        ;loop start
 add bx ax
 mov dx 1
 add cx dx
