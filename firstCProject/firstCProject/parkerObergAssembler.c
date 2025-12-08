@@ -10,11 +10,17 @@
 //		part4storingValuesPO.asm
 //		part5dataPO.asm
 //    part6jumpAboveEqualPO.asm
+//		part6jumpAboveEqualFalseCasePO.asm
 //		part6jumpAbovePO.asm
+//		part6jumpAboveFalseCasePO.asm
 //		part6jumpBelowEqualPO.asm
+//		part6jumpBelowEqualFalseCasePO.asm
 //		part6jumpBelowPO.asm
+//		part6jumpBelowFalseCasePO.asm
 //		part6jumpEqualPO.asm
+//		part6jumpEqualFalseCasePO.asm
 //		part6jumpNotEqualPO.asm
+//		part6jumpNotEqualFalseCasePO.asm
 //		part7sumLoopPO.asm
 //    part8functionPO.asm
 // 
@@ -28,11 +34,11 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part7sumLoopPO.asm";
+char ASM_FILE_NAME[ ] = "part6jumpBelowEqualFalseCasePO.asm";
 
-#define MAX 400			 // strlen of simulators memory can be changed
+#define MAX 100			 // strlen of simulators memory can be changed
 #define COL 7			    // number of columns for output
-#define LINE_SIZE 100	    // For c-strings
+#define LINE_SIZE 20	    // For c-strings
 
 //OPERAND TYPES, REGISTERS AND OTHER
 #define AXREG 0

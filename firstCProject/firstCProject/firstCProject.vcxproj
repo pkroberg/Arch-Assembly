@@ -181,11 +181,17 @@
     <None Include="part3addPO.asm" />
     <None Include="part4storingValuesPO.asm" />
     <None Include="part5dataPO.asm" />
+    <None Include="part6jumpAboveEqualFalseCasePO.asm" />
     <None Include="part6jumpAboveEqualPO.asm" />
+    <None Include="part6jumpAboveFalseCasePO.asm" />
     <None Include="part6jumpAbovePO.asm" />
+    <None Include="part6jumpBelowEqualFalseCasePO.asm" />
     <None Include="part6jumpBelowEqualPO.asm" />
+    <None Include="part6jumpBelowFalseCasePO.asm" />
     <None Include="part6jumpBelowPO.asm" />
+    <None Include="part6jumpEqualFalseCasePO.asm" />
     <None Include="part6jumpEqualPO.asm" />
+    <None Include="part6jumpNotEqualFalseCasePO.asm" />
     <None Include="part6jumpNotEqualPO.asm" />
     <None Include="part7sumLoopPO.asm" />
     <None Include="part8functionPO.asm" />

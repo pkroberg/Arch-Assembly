@@ -1,8 +1,8 @@
-mov ax 9
+mov ax 10
 mov bx 9
 cmp ax bx
-jae [8]
-mov ax bx
+jae [13]
+mov ax 30
 put
 halt
 

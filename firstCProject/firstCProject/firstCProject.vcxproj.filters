@@ -48,6 +48,30 @@
     <None Include="part6jumpBelowEqualPO.asm">
       <Filter>Source Files</Filter>
     </None>
+    <None Include="part7sumLoopPO.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part8functionPO.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part6jumpAboveEqualFalseCasePO.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part6jumpAboveFalseCasePO.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part6jumpBelowFalseCasePO.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part6jumpBelowEqualFalseCasePO.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part6jumpEqualFalseCasePO.asm">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="part6jumpNotEqualFalseCasePO.asm">
+      <Filter>Source Files</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="parkerObergAssembler.c">
