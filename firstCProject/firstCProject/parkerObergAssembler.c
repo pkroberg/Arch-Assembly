@@ -28,7 +28,7 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part8functionPO.asm";
+char ASM_FILE_NAME[ ] = "part7sumLoopPO.asm";
 
 #define MAX 400			 // strlen of simulators memory can be changed
 #define COL 7			    // number of columns for output
@@ -50,7 +50,6 @@ char ASM_FILE_NAME[ ] = "part8functionPO.asm";
 #define HALT 5
 #define GET 6
 #define PUT 7
-//jump commands
 #define JE 8       //jump if equal
 #define JNE 9      //jump if not equal
 #define JB 10      //jump if below
@@ -234,7 +233,7 @@ void convertToMachineCode( FILE* fin )
 
 	fgets( line, LINE_SIZE, fin );     // Takes one line from the asm file
 
-	//skip blanks and numbers
+	//skip blanks, numbers, and comments
 	if ( line[ 0 ] == '\n' )
 	{
 		address++;
@@ -245,6 +244,11 @@ void convertToMachineCode( FILE* fin )
 		//convert to number and put in memory
 		memory[ address ] = convertToNumber( line, 0 );
 		address++;
+		return;
+	}
+	if ( line[ 0 ] == ';' )
+	{
+		//comment line, skip
 		return;
 	}
 
@@ -546,7 +550,7 @@ void runMachineCode()
 
 
 		//if address is larger than some number, pause and print memory dump (infinite loop handling)
-		if (address > 50 && address % 10 == 0)
+		if (address > 500 && address % 10 == 0)
 		{
 			printMemoryDump();
 			printf( "INFINITE LOOP!\n" );
@@ -825,5 +829,5 @@ Memory getValue( Memory operand )
 }
 
 /*********************   Problems   ********************
-/* - whichOperand function definition not being found even though it is defined below -> still runs fine
+/* 
 ----------------------------------------------------------------*/
