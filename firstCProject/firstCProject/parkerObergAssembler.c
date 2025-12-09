@@ -1,6 +1,6 @@
 // name: Parker Oberg
 // Assembler
-// date: 10/24/2025
+// date: 12/8/2025
 // 
 // i/o files: 
 // 
@@ -36,11 +36,12 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part7sumLoopPO.asm";
+char ASM_FILE_NAME[ ] = "part4storingValuesPO.asm";
 
 #define MAX 400			    // strlen of simulators memory can be changed
 #define COL 7			       // number of columns for output
 #define LINE_SIZE 100	    // For c-strings
+#define MAX_ADDRESS 100     // max memory address for infinite loop handeling
 
 //OPERAND TYPES, REGISTERS AND OTHER
 #define AXREG 0
@@ -601,8 +602,8 @@ void runMachineCode()
 		}
 
 
-		    //if address is larger than some number, pause and print memory dump (infinite loop handling)
-		if (address > 500 && address % 10 == 0)
+		    //if address is larger than MAX_ADDRESS, pause and print memory dump (infinite loop handling)
+		if (address > MAX_ADDRESS)
 		{
 			printMemoryDump();
 			printf( "INFINITE LOOP!\n" );
