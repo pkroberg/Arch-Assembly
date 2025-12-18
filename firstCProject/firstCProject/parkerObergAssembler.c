@@ -36,7 +36,7 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part4storingValuesPO.asm";
+char ASM_FILE_NAME[ ] = "testPart8.asm";
 
 #define MAX 400			    // strlen of simulators memory can be changed
 #define COL 7			       // number of columns for output
@@ -242,7 +242,7 @@ void convertToMachineCode( FILE* fin )
 
 	fgets( line, LINE_SIZE, fin );     // Takes one line from the asm file
 
-	    //skip blanks, numbers, and comments
+	       //skip blanks, numbers, and comments
 	if ( line[ 0 ] == '\n' )
 	{
 		address++;
@@ -272,7 +272,6 @@ void convertToMachineCode( FILE* fin )
 	else if ( line[ 0 ] == 'f' )
 	{
 		splitFunction( line );
-		address++;
 		return;
 	}
 	else if ( line[ 0 ] == 'r' )
@@ -453,13 +452,13 @@ parameters: none
 -----------------------------------------------------------*/
 void runMachineCode()
 {
-	Memory mask1 = 224;             //111 00 000
-	Memory mask2 = 24;              //000 11 000
-	Memory mask3 = 7;	              //000 00 111
-	Memory part1, part2, part3;     //command, operand1, 
-	Memory newAddr;                 //for MOVMEM, the new address to move to
-	int value1, value2;             //the actual values in the registers or constants
-
+	Memory mask1 = 224;                  //111 00 000
+	Memory mask2 = 24;                   //000 11 000
+	Memory mask3 = 7;	                   //000 00 111
+	Memory part1, part2, part3;          //command, operand1, 
+	Memory newAddr;                      //for MOVMEM, the new address to move to
+	int value1, value2;                  //the actual values in the registers or constants
+	regis.stackPointer = MAX - 1;        //initialize stack pointer
 	address = 0;
 	Memory fullCommand = memory[address];
 	address++;
@@ -524,7 +523,6 @@ void runMachineCode()
 			regis.BX = pop( );
 			regis.AX = pop( );
 			int returnAddress = pop( );
-			memory[ returnAddress - 1 ] = returnValue;
 			address = returnAddress;
 		}
 		else if ( fullCommand == FUN )
