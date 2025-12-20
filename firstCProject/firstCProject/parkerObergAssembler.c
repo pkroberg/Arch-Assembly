@@ -272,6 +272,7 @@ void convertToMachineCode( FILE* fin )
 	else if ( line[ 0 ] == 'f' )
 	{
 		splitFunction( line );
+		address++;
 		return;
 	}
 	else if ( line[ 0 ] == 'r' )
@@ -300,6 +301,16 @@ void convertToMachineCode( FILE* fin )
 		//assign the machine code to memory
 		memory[ address ] = machineCode;
 		address++;
+		if ( operand3 == CONSTANT || operand3 == ADDRESS )       // encodes constant or address value into memory
+		{
+			memory[ address ] = convertToNumber( part3, 0 );
+			address++;
+		}
+		else if ( operand3 == BXPLUS )
+		{
+			memory[ address ] = convertToNumber( part3, 4 );       // bypasses "[BX+", encoding the offset with minimal code
+			address++;
+		}
 	}
 	else if ( part1[ 0 ] == 'a' )     //add into a register
 	{
@@ -309,17 +320,33 @@ void convertToMachineCode( FILE* fin )
 		machineCode = machineCode | operand3;             
 		memory[ address ] = machineCode;
 		address++;
+		if ( operand3 == CONSTANT || operand3 == ADDRESS )       // encodes constant or address value into memory
+		{
+			memory[ address ] = convertToNumber( part3, 0 );
+			address++;
+		}
+		else if ( operand3 == BXPLUS )
+		{
+			memory[ address ] = convertToNumber( part3, 4 );       // bypasses "[BX+", encoding the offset with minimal code
+			address++;
+		}
 	}
 	else if ( part1[ 0 ] == 'p' )     //put the command PUT into memory
 	{
 		memory[ address ] = PUT;       //put the command PUT into the first
 		address++;
+		if ( operand3 == CONSTANT || operand3 == ADDRESS )       // encodes constant or address value into memory
+		{
+			memory[ address ] = convertToNumber( part3, 0 );
+			address++;
+		}
+		else if ( operand3 == BXPLUS )
+		{
+			memory[ address ] = convertToNumber( part3, 4 );       // bypasses "[BX+", encoding the offset with minimal code
+			address++;
+		}
 	}
-	if ( operand3 == CONSTANT || operand3 == ADDRESS )
-	{
-		memory[ address ] = convertToNumber( part3, 0 );
-		address++;
-	}
+
 	else if ( part1[ 0 ] == 'c' )
 	{
 		machineCode = CMP;             //put the command CMP into the first
@@ -329,9 +356,14 @@ void convertToMachineCode( FILE* fin )
 		memory[ address ] = machineCode;
 		address++;
 		    //check if part2 or part3 are constants or addresses
-		if ( operand3 == CONSTANT || operand3 == ADDRESS )
+		if ( operand3 == CONSTANT || operand3 == ADDRESS )       // encodes constant or address value into memory
 		{
 			memory[ address ] = convertToNumber( part3, 0 );
+			address++;
+		}
+		else if ( operand3 == BXPLUS )
+		{
+			memory[ address ] = convertToNumber( part3, 4 );       // bypasses "[BX+", encoding the offset with minimal code
 			address++;
 		}
 	}
@@ -478,7 +510,7 @@ void runMachineCode()
 			value2 = value1 + getValue(part3);       //add both values together
 			putValue(part2, value2);                 //insert new value into given register
 		}
-		if (part3 == PUT)
+		if (fullCommand == PUT)
 		{
 			printf("\t\t AX is %d\n", regis.AX);     //prints the contents of register AX
 		}
@@ -488,7 +520,7 @@ void runMachineCode()
 			newAddr = memory[ address ];     //get the address from the next memory location
 			address++;
 			memory[ newAddr ] = value1;      //put the value into the memory location specified
-			}
+		}
 		if (part1 == CMP)
 		{
 			value1 = getValue(part2);        //get the value from part2, looks at operand, returns value
