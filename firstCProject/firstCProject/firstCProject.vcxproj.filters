@@ -72,9 +72,6 @@
     <None Include="part6jumpNotEqualFalseCasePO.asm">
       <Filter>Source Files</Filter>
     </None>
-    <None Include="testPart8.asm">
-      <Filter>Source Files</Filter>
-    </None>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="parkerObergAssembler.c">

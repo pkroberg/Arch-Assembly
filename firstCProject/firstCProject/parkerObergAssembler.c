@@ -1,6 +1,6 @@
 // name: Parker Oberg
 // Assembler
-// date: 12/8/2025
+// date: 12/21/2025
 // 
 // i/o files: 
 // 
@@ -26,7 +26,9 @@
 //		part7sumLoopPO.asm
 //    part8functionPO.asm
 // 
-// description: Program that simulates an assembler in C
+ // description: Program that simulates an assembler in C
+ // compilable files: .asm files
+ // files must use only the commands listed below
 
 
 #define _CRT_SECURE_NO_WARNINGS     // lets us use deprecated code
@@ -36,7 +38,7 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "testPart8.asm";
+char ASM_FILE_NAME[ ] = "part7sumLoopPO.asm";
 
 #define MAX 400			    // strlen of simulators memory can be changed
 #define COL 7			       // number of columns for output
@@ -59,13 +61,13 @@ char ASM_FILE_NAME[ ] = "testPart8.asm";
 #define HALT 5
 #define GET 6
 #define PUT 7
-#define JE 8       //jump if equal
-#define JNE 9      //jump if not equal
-#define JB 10      //jump if below
-#define JBE 11     //jump if below or equal
-#define JA 12      //jump if above
-#define JAE 13     //jump if above or equal
-#define JMP 14     //unconditional jump
+#define JE 8        //jump if equal
+#define JNE 9       //jump if not equal
+#define JB 10       //jump if below
+#define JBE 11      //jump if below or equal
+#define JA 12       //jump if above
+#define JAE 13      //jump if above or equal
+#define JMP 14      //unconditional jump
 #define CMP 96
 #define SUB 128
 #define ADD 160
@@ -195,7 +197,7 @@ void splitFunction( char line[ LINE_SIZE ] )
 			index++;       // skip data member token to continue loop
 		}
 	}
-	return;           // end of function asm line
+	return;              // end of function asm line
 }
 
 /*********************   pop   ********************
@@ -242,29 +244,26 @@ void convertToMachineCode( FILE* fin )
 
 	fgets( line, LINE_SIZE, fin );     // Takes one line from the asm file
 
-	       //skip blanks, numbers, and comments
-	if ( line[ 0 ] == '\n' )
+	if ( line[ 0 ] == '\n' )           //skip blanks, numbers, and comments
 	{
 		address++;
 		return;
 	}
-	if ( isdigit( line[ 0 ] ) )
+	if ( isdigit( line[ 0 ] ) )		  //convert to number and put in memory
 	{
-		    //convert to number and put in memory
 		memory[ address ] = convertToNumber( line, 0 );
 		address++;
 		return;
 	}
-	if ( line[ 0 ] == ';' )
+	if ( line[ 0 ] == ';' )		        //comment line, skip
 	{
-		    //comment line, skip
 		return;
 	}
 
 	changeToLowerCase( line );
 
 	splitCommand( line, part1, part2, part3 );
-	if ( part1[ 0 ] == 'h' )            //halt
+	if ( part1[ 0 ] == 'h' )                      //halt
 	{
 		memory[ address ] = HALT;
 		address++;
@@ -287,8 +286,7 @@ void convertToMachineCode( FILE* fin )
 		if ( part2[ 0 ] == '[' )         //if moving from memory
 		{
 			machineCode = MOVMEM;         //put the command MOVMEM into the first
-			//swap part2 and part3
-			char temp[ LINE_SIZE ];
+			char temp[ LINE_SIZE ];			//swap part2 and part3
 			strcpy( temp, part2 );
 			strcpy( part2, part3 );
 			strcpy( part3, temp );
@@ -298,23 +296,22 @@ void convertToMachineCode( FILE* fin )
 		machineCode = machineCode | whichOperand( part2 ) << 3;     // bitshifts 3 to the left
 		operand3 = whichOperand( part3 );
 		machineCode = machineCode | operand3;                       //put the second operand 
-		//assign the machine code to memory
-		memory[ address ] = machineCode;
+		memory[ address ] = machineCode;		                        //assign the machine code to memory
 		address++;
-		if ( operand3 == CONSTANT || operand3 == ADDRESS )       // encodes constant or address value into memory
+		if ( operand3 == CONSTANT || operand3 == ADDRESS )          // encodes constant or address value into memory
 		{
 			memory[ address ] = convertToNumber( part3, 0 );
 			address++;
 		}
 		else if ( operand3 == BXPLUS )
 		{
-			memory[ address ] = convertToNumber( part3, 4 );       // bypasses "[BX+", encoding the offset with minimal code
+			memory[ address ] = convertToNumber( part3, 4 );         // bypasses "[BX+", encoding the offset
 			address++;
 		}
 	}
-	else if ( part1[ 0 ] == 'a' )     //add into a register
+	else if ( part1[ 0 ] == 'a' )       //add into a register
 	{
-		machineCode = ADD;             //put the command ADD into the first
+		machineCode = ADD;               //put the command ADD into the first
 		machineCode = machineCode | whichOperand( part2 ) << 3;    
 		operand3 = whichOperand( part3 );
 		machineCode = machineCode | operand3;             
@@ -327,7 +324,7 @@ void convertToMachineCode( FILE* fin )
 		}
 		else if ( operand3 == BXPLUS )
 		{
-			memory[ address ] = convertToNumber( part3, 4 );       // bypasses "[BX+", encoding the offset with minimal code
+			memory[ address ] = convertToNumber( part3, 4 );       // bypasses "[BX+", encoding the offset
 			address++;
 		}
 	}
@@ -342,7 +339,7 @@ void convertToMachineCode( FILE* fin )
 		}
 		else if ( operand3 == BXPLUS )
 		{
-			memory[ address ] = convertToNumber( part3, 4 );       // bypasses "[BX+", encoding the offset with minimal code
+			memory[ address ] = convertToNumber( part3, 4 );       // bypasses "[BX+", encoding the offset
 			address++;
 		}
 	}
@@ -355,7 +352,6 @@ void convertToMachineCode( FILE* fin )
 		machineCode = machineCode | operand3; 
 		memory[ address ] = machineCode;
 		address++;
-		    //check if part2 or part3 are constants or addresses
 		if ( operand3 == CONSTANT || operand3 == ADDRESS )       // encodes constant or address value into memory
 		{
 			memory[ address ] = convertToNumber( part3, 0 );
@@ -363,7 +359,7 @@ void convertToMachineCode( FILE* fin )
 		}
 		else if ( operand3 == BXPLUS )
 		{
-			memory[ address ] = convertToNumber( part3, 4 );       // bypasses "[BX+", encoding the offset with minimal code
+			memory[ address ] = convertToNumber( part3, 4 );       // bypasses "[BX+", encoding the offset
 			address++;
 		}
 	}
@@ -403,7 +399,7 @@ void convertToMachineCode( FILE* fin )
 			memory[ address++ ] = JBE;
 		}
 
-		    // next word = address to jump to
+		      // next word = address to jump to
 		memory[ address++ ] = convertToNumber( part2, 0 );
 	}
 
@@ -427,7 +423,7 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 	int index = 0;      //the character location in the string line
 	int index2 = 0;     //character location in new string ie the parts
 
-	//moves the first set of characters from line into instruction
+	        //moves the first set of characters from line into instruction
 	while ( line[ index ] != ' ' && line[ index ] != '\0' && line[ index ] != '\n' )
 	{
 		part1[ index2 ] = line[ index ];
@@ -443,10 +439,10 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 	}
 	else
 	{
-		    // skip the space
+		     // skip the space
 		index++;
 
-		    // moves the second set of characters from line into part2
+		     // moves the second set of characters from line into part2
 		index2 = 0;
 		while ( line[ index ] != ' ' && line[ index ] != '\0' && line[ index ] != '\n' )
 		{
@@ -473,7 +469,7 @@ void splitCommand( char line[ ], char part1[ ], char part2[ ], char part3[ ] )
 			part3[ index2 ] = '\0';
 		}
 	}
-	    //for debugging, comment out when you don't need it
+	          //for debugging, comment out when you don't need it
 	printf( "\nCommand = %s %s %s", part1, part2, part3 );
 }
 
@@ -543,7 +539,7 @@ void runMachineCode()
 			int inputValue;
 			printf("GET -> Enter an integer: ");
 			scanf_s("%d", &inputValue);     //get user input
-			//store input in AX register
+			     //store input in AX register
 			regis.AX = inputValue;
 		}
 		else if ( fullCommand == RET )
@@ -555,6 +551,7 @@ void runMachineCode()
 			regis.BX = pop( );
 			regis.AX = pop( );
 			int returnAddress = pop( );
+			memory[ returnAddress - 1 ] = returnValue;
 			address = returnAddress;
 		}
 		else if ( fullCommand == FUN )
@@ -572,7 +569,7 @@ void runMachineCode()
 			memory[ functionStartAddress - 1 ] = numParametersAddress;       // sets address of numParameters above function
 			address = functionStartAddress;                                  // moves to the function in memory
 		}
-		//jump commands
+		      //jump commands
 		switch ( fullCommand )
 		{
 			case JMP:
@@ -632,7 +629,7 @@ void runMachineCode()
 		}
 
 
-		    //if address is larger than MAX_ADDRESS, pause and print memory dump (infinite loop handling)
+		     //if address is larger than MAX_ADDRESS, pause and print memory dump (infinite loop handling)
 		if (address > MAX_ADDRESS)
 		{
 			printMemoryDump();
@@ -642,7 +639,7 @@ void runMachineCode()
 
 		fullCommand = memory[address];     //the next command
 		address++;
-		    //debugging, comment out when you don't need it
+		     //debugging, comment out when you don't need it
 		printMemoryDump();
 	}
 }
@@ -803,7 +800,7 @@ int convertToNumber( char line[ ], int start )
 		value = -value;
 	}
 	return value;
-}  //end convertToNumber
+}
 
 /*********************   changeToLowerCase   ********************
 /* Changes each character to lower case
@@ -912,5 +909,5 @@ Memory getValue( Memory operand )
 }
 
 /*********************   Problems   ********************
-/* part 8 jumps to function fine, but funcion gets stuck getting input from user
+/* sum is inaccurate in part8functionPO.asm
 ----------------------------------------------------------------*/
