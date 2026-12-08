@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="Programs">
+      <UniqueIdentifier>{5B2E8C1A-3D4F-4A6B-9C7E-1F2A3B4C5D6E}</UniqueIdentifier>
+      <Extensions>asm</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="programs\01_split_command.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\02_mov.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\03_add.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\04_store_to_memory.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\05_data_values.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\06_jump_equal.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\06_jump_equal_false.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\06_jump_not_equal.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\06_jump_not_equal_false.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\06_jump_above.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\06_jump_above_false.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\06_jump_above_equal.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\06_jump_above_equal_false.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\06_jump_below.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\06_jump_below_false.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\06_jump_below_equal.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\06_jump_below_equal_false.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\07_sum_loop.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\08_function_call.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\08_function_call_alt.asm">
+      <Filter>Programs</Filter>
+    </None>
+    <None Include="programs\input_sum_loop.asm">
+      <Filter>Programs</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="assembler_vm.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

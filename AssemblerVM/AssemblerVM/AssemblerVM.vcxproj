@@ -30,7 +30,7 @@
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{18c2718e-0a14-4c44-b4ae-c31fa2de2da1}</ProjectGuid>
-    <RootNamespace>firstCProject</RootNamespace>
+    <RootNamespace>AssemblerVM</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -176,28 +176,30 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <None Include="part1splitPO.asm" />
-    <None Include="part2movPO.asm" />
-    <None Include="part3addPO.asm" />
-    <None Include="part4storingValuesPO.asm" />
-    <None Include="part5dataPO.asm" />
-    <None Include="part6jumpAboveEqualFalseCasePO.asm" />
-    <None Include="part6jumpAboveEqualPO.asm" />
-    <None Include="part6jumpAboveFalseCasePO.asm" />
-    <None Include="part6jumpAbovePO.asm" />
-    <None Include="part6jumpBelowEqualFalseCasePO.asm" />
-    <None Include="part6jumpBelowEqualPO.asm" />
-    <None Include="part6jumpBelowFalseCasePO.asm" />
-    <None Include="part6jumpBelowPO.asm" />
-    <None Include="part6jumpEqualFalseCasePO.asm" />
-    <None Include="part6jumpEqualPO.asm" />
-    <None Include="part6jumpNotEqualFalseCasePO.asm" />
-    <None Include="part6jumpNotEqualPO.asm" />
-    <None Include="part7sumLoopPO.asm" />
-    <None Include="part8functionPO.asm" />
+    <None Include="programs\01_split_command.asm" />
+    <None Include="programs\02_mov.asm" />
+    <None Include="programs\03_add.asm" />
+    <None Include="programs\04_store_to_memory.asm" />
+    <None Include="programs\05_data_values.asm" />
+    <None Include="programs\06_jump_equal.asm" />
+    <None Include="programs\06_jump_equal_false.asm" />
+    <None Include="programs\06_jump_not_equal.asm" />
+    <None Include="programs\06_jump_not_equal_false.asm" />
+    <None Include="programs\06_jump_above.asm" />
+    <None Include="programs\06_jump_above_false.asm" />
+    <None Include="programs\06_jump_above_equal.asm" />
+    <None Include="programs\06_jump_above_equal_false.asm" />
+    <None Include="programs\06_jump_below.asm" />
+    <None Include="programs\06_jump_below_false.asm" />
+    <None Include="programs\06_jump_below_equal.asm" />
+    <None Include="programs\06_jump_below_equal_false.asm" />
+    <None Include="programs\07_sum_loop.asm" />
+    <None Include="programs\08_function_call.asm" />
+    <None Include="programs\08_function_call_alt.asm" />
+    <None Include="programs\input_sum_loop.asm" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="parkerObergAssembler.c" />
+    <ClCompile Include="assembler_vm.c" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

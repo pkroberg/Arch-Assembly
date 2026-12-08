@@ -1,32 +1,29 @@
 // name: Parker Oberg
-// Assembler
+// AssemblerVM: assembles x86-style assembly into 16-bit machine code
+//              and runs it on a simulated CPU
 // date: 12/21/2025
-// 
-// i/o files: 
-// 
-//		part1splitPO.asm
-//		part2movPO.asm
-//		part3addPO.asm
-//		part4storingValuesPO.asm
-//		part5dataPO.asm
-// 
-//    part6jumpAboveEqualPO.asm
-//		part6jumpAboveEqualFalseCasePO.asm
-//		part6jumpAbovePO.asm
-//		part6jumpAboveFalseCasePO.asm
-//		part6jumpBelowEqualPO.asm
-//		part6jumpBelowEqualFalseCasePO.asm
-//		part6jumpBelowPO.asm
-//		part6jumpBelowFalseCasePO.asm
-//		part6jumpEqualPO.asm
-//		part6jumpEqualFalseCasePO.asm
-//		part6jumpNotEqualPO.asm
-//		part6jumpNotEqualFalseCasePO.asm
-// 
-//		part7sumLoopPO.asm
-//    part8functionPO.asm
-// 
- // description: Program that simulates an assembler in C
+//
+// i/o files (in programs/, select one with ASM_FILE_NAME below):
+//
+//		01_split_command.asm
+//		02_mov.asm
+//		03_add.asm
+//		04_store_to_memory.asm
+//		05_data_values.asm
+//
+//		06_jump_equal.asm          06_jump_equal_false.asm
+//		06_jump_not_equal.asm      06_jump_not_equal_false.asm
+//		06_jump_above.asm          06_jump_above_false.asm
+//		06_jump_above_equal.asm    06_jump_above_equal_false.asm
+//		06_jump_below.asm          06_jump_below_false.asm
+//		06_jump_below_equal.asm    06_jump_below_equal_false.asm
+//
+//		07_sum_loop.asm
+//		08_function_call.asm
+//		08_function_call_alt.asm
+//		input_sum_loop.asm
+//
+ // description: Program that simulates an assembler and virtual machine in C
  // compilable files: .asm files
  // files must use only the commands listed below
 
@@ -38,7 +35,7 @@
 #include <string.h>
 #include <ctype.h>
 
-char ASM_FILE_NAME[ ] = "part7sumLoopPO.asm";
+char ASM_FILE_NAME[ ] = "programs/07_sum_loop.asm";
 
 #define MAX 400			    // strlen of simulators memory can be changed
 #define COL 7			       // number of columns for output
@@ -909,5 +906,5 @@ Memory getValue( Memory operand )
 }
 
 /*********************   Problems   ********************
-/* sum is inaccurate in part8functionPO.asm
+/* sum is inaccurate in 08_function_call.asm
 ----------------------------------------------------------------*/
