@@ -133,7 +133,7 @@ Each test program in `programs/` exercises one feature:
 | `08_function_call_alt.asm` | The same function test with the range 0–100 |
 | `input_sum_loop.asm` | Sums three user inputs and stores the result |
 
-## Known issues
+## TODO
 
 - In `08_function_call.asm` the final sum is inaccurate.
 - `SUB` has an opcode (`100`) but is not implemented yet.
